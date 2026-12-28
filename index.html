@@ -1135,17 +1135,17 @@ const FIXSCENE=['lampDead','lampFlick','lampGlow','lampHot','glass','spiral','st
 (()=>{
 const home=$('other'),grid=$('cats');
 const box=document.createElement('div');box.id='fix';box.style.display='none';
-box.innerHTML=`<style>#fixcv{width:100%;display:block;background:#fdfaf0;border:2px solid #2b2b2b;border-radius:14px}#fixlist button{display:block;width:100%;text-align:left;margin:6px 0}#fixopts button{display:block;width:100%;margin:8px 0;text-align:left}#fixopts button.no{border-color:#d42a20;color:#d42a20}#fixopts button.yes{border-color:#17803d;color:#17803d;background:#eafaea}#fixsay{min-height:5em}#fixsteps ol{background:#fffdf6;border:2px solid #17803d;border-radius:14px;padding:10px 10px 10px 34px}#fixsteps li{margin:6px 0}#fixsteps h3{margin:8px 0 0}</style>
+box.innerHTML=`<style>#fixcv{width:100%;display:block;background:#fdfaf0;border:2px solid #2b2b2b;border-radius:14px}#fixlist button{display:block;width:100%;text-align:left;margin:6px 0}#fixopts button{display:block;width:100%;margin:8px 0;text-align:left}#fixopts button.no{border-color:#d42a20;color:#d42a20}#fixopts button.yes{border-color:#17803d;color:#17803d;background:#eafaea}#fixsay{min-height:5em}#fixopts button:disabled{opacity:.55}#fixopts button.no{text-decoration:line-through}#fixsteps ol{background:#fffdf6;border:2px solid #17803d;border-radius:14px;padding:10px 10px 10px 34px}#fixsteps li{margin:6px 0}#fixsteps h3{margin:8px 0 0}</style>
 <div class="row"><button id="fixback">Back</button><button id="fixvoice">Voice on</button></div>
 <div id="fixpick"><h2>Fix it</h2><p>Something is wrong. Watch it, then pick what you would do.</p><p id="fixscore"></p><div id="fixlist"></div></div>
-<div id="fixplay" style="display:none"><h2 id="fixtitle"></h2><canvas id="fixcv" width="720" height="560"></canvas><p id="fixsay"></p><div id="fixsteps"></div><div id="fixopts"></div><div class="row"><button id="fixagain">Watch again</button><button id="fixlistbtn">All problems</button><button class="pri" id="fixnext">Next problem</button></div></div>`;
+<div id="fixplay" style="display:none"><h2 id="fixtitle"></h2><canvas id="fixcv" width="720" height="560"></canvas><p id="fixsay"></p><div id="fixsteps"></div><button id="fixtry" class="pri" style="display:none;width:100%;font-size:22px">Try again</button><div id="fixopts"></div><div class="row"><button id="fixagain">Watch again</button><button id="fixlistbtn">All problems</button><button class="pri" id="fixnext">Next problem</button></div></div>`;
 $('home').after(box);
 let done={};try{done=JSON.parse(localStorage.getItem('fixed')||'{}')}catch(e){}
-let n=0,st='bad',t0=0,raf=0,order=[0,1,2];
+let n=0,pickk=0,st='bad',t0=0,raf=0,order=[0,1,2];
 const go=document.createElement('button');go.id='gofix';go.innerHTML='<svg viewBox="0 0 72 58" fill="none" stroke="#2b2b2b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M46 8a13 13 0 0 0-12 18L12 46l7 7 22-22a13 13 0 0 0 18-13l-9 8-9-2-2-9z"/></svg><b>Fix it game</b><small>'+FIX.length+' problems to solve</small>';
 const h=document.createElement('h2');h.textContent='Play';grid.prepend(h,go);
 const speak=k=>{hush();if(voice)play(k,()=>{},()=>{})};
-function list(){stop();hush();$('fixpick').style.display='';$('fixplay').style.display='none';const L=$('fixlist');L.textContent='';let cat='';
+function list(){clearTimeout(tryTm);stop();hush();$('fixpick').style.display='';$('fixplay').style.display='none';const L=$('fixlist');L.textContent='';let cat='';
  SCEN.forEach((x,i)=>{if(x[0]!==cat){cat=x[0];const h=document.createElement('h3');h.textContent=cat;L.append(h)}const b=document.createElement('button');b.textContent=x[3]+(done[i]?'  (fixed)':'');b.onclick=()=>openP(i);L.append(b)});
  $('fixscore').textContent='Fixed so far: '+Object.keys(done).length+' of '+FIX.length;scrollTo(0,0)}
 function stop(){cancelAnimationFrame(raf)}
@@ -1153,10 +1153,11 @@ function setState(s){st=s;t0=performance.now()}
 function opts(){const O=$('fixopts');O.textContent='';order.forEach(k=>{const b=document.createElement('button');b.textContent=FIX[n][k*2];b.dataset.k=k;b.onclick=()=>choose(k,b);O.append(b)})}
 function openP(i){n=i;const x=SCEN[i];$('fixpick').style.display='none';$('fixplay').style.display='';$('fixtitle').textContent=x[3];
  order=[0,1,2].sort(()=>Math.random()-.5);opts();intro();scrollTo(0,0);stop();const loop=t=>{draw((t-t0)/1000);raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop)}
-function intro(){$('fixsteps').textContent='';const x=SCEN[n];setState('bad');$('fixsay').textContent=x[4]+' What would you do?';speak('f-'+n+'-p')}
+function intro(){clearTimeout(tryTm);$('fixtry').style.display='none';for(const b of $('fixopts').children)b.disabled=b.classList.contains('no');$('fixsteps').textContent='';const x=SCEN[n];setState('bad');$('fixsay').textContent=x[4]+' What would you do?';speak('f-'+n+'-p')}
 function showSteps(){const d=$('fixsteps');d.innerHTML='<h3>What to do</h3><ol></ol>';FIXSTEPS[n].forEach((t,i)=>{const li=document.createElement('li');li.textContent=t;d.lastChild.append(li);li.animate([{opacity:0,transform:'translateX(-14px)'},{opacity:1,transform:'none'}],{duration:350,delay:i*450,fill:'backwards'})})}
-function choose(k,b){const F=FIX[n];b.className=k===2?'yes':'no';$('fixsay').textContent=(k===2?'Yes. ':'Not that one. ')+F[k*2+1];
- if(k===2){setState('good');sfx('win');done[n]=1;try{localStorage.setItem('fixed',JSON.stringify(done))}catch(e){}}else{setState('wrong');sfx('trip')}if(k===2){showSteps();const at=n;hush();if(voice)play('f-'+n+'-2',()=>{if(n===at&&st==='good'&&box.style.display!=='none')speak('f-'+at+'-s')},()=>{})}else{$('fixsteps').textContent='';speak('f-'+n+'-'+k)}}
+let tryTm=0;$('fixtry').onclick=()=>{intro();$('fixcv').scrollIntoView({block:'nearest',behavior:'smooth'})};
+function choose(k,b){const F=FIX[n];pickk=k;clearTimeout(tryTm);$('fixtry').style.display='none';for(const o of $('fixopts').children)o.disabled=true;$('fixcv').scrollIntoView({block:'nearest',behavior:'smooth'});b.className=k===2?'yes':'no';$('fixsay').textContent=(k===2?'Yes. ':'Not that one. ')+F[k*2+1];
+ if(k===2){setState('good');sfx('win');done[n]=1;try{localStorage.setItem('fixed',JSON.stringify(done))}catch(e){}}else{setState('wrong');sfx('tap');const at=n;tryTm=setTimeout(()=>{if(n!==at||st!=='wrong')return;sfx('trip');$('fixtry').style.display=''},2300)}if(k===2){showSteps();const at=n;hush();if(voice)play('f-'+n+'-2',()=>{if(n===at&&st==='good'&&box.style.display!=='none')speak('f-'+at+'-s')},()=>{})}else{$('fixsteps').textContent='';speak('f-'+n+'-'+k)}}
 go.onclick=()=>{$('home').style.display='none';box.style.display='';load(who);list()};
 $('fixback').onclick=()=>{if($('fixplay').style.display===''){list();return}stop();hush();box.style.display='none';$('home').style.display=''};
 $('fixlistbtn').onclick=list;$('fixagain').onclick=()=>{opts();intro()};$('fixnext').onclick=()=>openP((n+1)%FIX.length);
@@ -1193,7 +1194,7 @@ function panel(x,y,state){rect(x-36,y-50,72,100,{f:'#e6e6e6'});for(let i=0;i<4;i
 function outlet(x,y){rect(x-25,y-34,50,68,{f:'#fff'});for(const dy of[-16,16]){line(x-8,y+dy-7,x-8,y+dy+3,{w:3});line(x+8,y+dy-7,x+8,y+dy+3,{w:3});circ(x,y+dy+9,3)}}
 function gfci(x,y,ok){outlet(x,y);rect(x-10,y-5,20,5,{f:'#333'});rect(x-10,y+1,20,5,{f:ok?'#333':RED})}
 function house(x,y,w,windows){path([[x,y],[x+w/2,y-56],[x+w,y]]);rect(x+10,y-4,w-20,96);windows.forEach((l,i)=>{const wx=x+24+i*((w-48-30)/Math.max(1,windows.length-1));rect(wx,y+18,30,30,{f:l===2?'#fff':l?YEL:'#55586a'});line(wx+15,y+18,wx+15,y+48);if(l===2)rays(wx+15,y+33,24)})}
-function night(a=.16){g.fillStyle=`rgba(30,40,90,${a})`;g.fillRect(0,0,360,280)}
+function night(a=.16){g.save();g.setTransform(2,0,0,2,0,0);g.fillStyle=`rgba(30,40,90,${a})`;g.fillRect(0,0,360,280);g.restore()}
 function moon(x,y){circ(x,y,16,{f:'#fff3b0'});circ(x+8,y-5,13,{c:'#b9bdd0',w:1.5,f:'#d6dae8'})}
 function sun(x,y){circ(x,y,18,{f:YEL});rays(x,y,24)}
 function motionLight(x,y,lit){rect(x-15,y-14,30,20,{f:'#ddd'});circ(x,y+15,9,{f:'#fff'});path([[x-22,y+2],[x-38,y+18],[x-24,y+28],[x-10,y+10]],{f:lit?YEL:'#eee'});path([[x+22,y+2],[x+38,y+18],[x+24,y+28],[x+10,y+10]],{f:lit?YEL:'#eee'});if(lit){g.save();g.fillStyle='rgba(255,216,74,.25)';g.beginPath();g.moveTo(x,y+18);g.lineTo(x-90,250);g.lineTo(x+90,250);g.fill();g.restore()}}
@@ -1245,12 +1246,75 @@ const SC={
  fan(s){const a=T*(s==='wrong'?9:1.5);line(180,20,180,70,{w:5});circ(180,85,18,{f:'#ddd'});for(let i=0;i<4;i++){const q=a+i*1.571,x=Math.cos(q)*110,y=Math.sin(q)*18;path([[180+x*.18,85+y*.18-6],[180+x,85+y-10],[180+x,85+y+10],[180+x*.18,85+y*.18+6]],{f:'#d8b98a'})}bulb(180,135,s==='good'?1:0,{plain:1});for(let i=0;i<6;i++)circ(212,110+i*10,3);rect(40,160,38,70,{f:'#444'});circ(59,178,6,{f:RED,c:RED});if(s==='good'){rect(94,190,22,40,{f:'#7a4'});txt('new battery',105,250,16,GREEN);txt('light on',180,210,20,GREEN)}else if(s==='wrong'){person(285,250,1.2,{arm:[[-45,-105],[14,-24]]});txt('watch the blades!',180,250,21,RED)}else txt('no light',180,210,20,RED)},
  strip(s){rect(60,190,240,34,{f:'#fff'});for(let i=0;i<5;i++){const x=85+i*47;line(x-5,199,x-5,213,{w:3});line(x+7,199,x+7,213,{w:3});if(s!=='good'||i>2){rect(x-12,170,26,30,{f:'#555'});path([[x,170],[x-10+i*8,130-i*9],[x-40+i*30,70]])}}rect(30,50,70,60,{f:'#f4c9b0'});txt('heater',65,85,16);if(s==='good'){outlet(330,110);path([[100,90],[200,60],[322,100]]);txt('heater has its own outlet',180,30,18,GREEN);txt('cool strip',180,255,18,GREEN)}else{heat(150,180);heat(240,180);txt('too much plugged in',190,30,19,RED);if(s==='wrong'){rect(70,165,220,42,{f:'#b9c8e8'});smoke(180,165,6);txt('covered: worse',180,255,20,RED)}}}
 };
+
+/* ---- wrong answer: act it out, then show what would happen ---- */
+const WRONG=[[["flip","nothing"],["finger","shock"]],[["hit","break"],["wait","smoke"]],[["tool","shock"],["phone","nothing"]],[["hand","burn"],["cloth","break"]],[["hand","cut"],["tool","shock"]],[["vacuum","dust"],["hand","cut"]],[["tool","shock"],["bulb","break"]],[["hand","break"],["tool","shock"]],[["flip","fire"],["tape","fire"]],[["poster","fire"],["spray","shock"]],[["radio","worse"],["tool","shock"]],[["flip","nothing"],["tool","shock"]],[["plug","nothing"],["tool","nothing"]],[["wait","nothing"],["chair","fall"]],[["towel","fire"],["wait","smoke"]],[["brush","nothing"],["hit","break"]],[["bulb","worse"],["tape","smoke"]],[["box","nothing"],["tool","shock"]],[["ghost","nothing"],["tool","shock"]],[["plug","worse"],["flip","trip"]],[["tape","fire"],["bulb","fire"]],[["hand","nothing"],["knife","shock"]],[["bulb","nothing"],["plug","spoil"]],[["wait","fire"],["chair","shock"]],[["wait","fire"],["hand","shock"]],[["candle","fire"],["walk","shock"]],[["bath","shock"],["hand","shock"]],[["spray","smoke"],["wait","fire"]],[["bucket","shock"],["hide","smoke"]],[["walk","shock"],["hand","shock"]],[["hand","shock"],["wait","nothing"]],[["stick","shock"],["walk","shock"]],[["rug","fire"],["hit","break"]],[["tape","shock"],["hand","shock"]],[["hand","shock"],["tool","shock"]],[["dryer","shock"],["wait","trip"]],[["bulb","fire"],["foil","fire"]],[["bulb","fire"],["bulb","nothing"]],[["chair","cut"],["hand","break"]],[["plug","fire"],["towel","fire"]]];
+const RESULT={shock:'ZAP! A shock.',burn:'Ouch! A burn.',cut:'Ouch! A cut.',break:'CRACK! It breaks.',smoke:'Now it is smoking.',fire:'Fire!',fall:'Down you go!',dust:'Dust everywhere.',nothing:'Still not fixed.',worse:'It gets worse.',trip:'CLICK. The power trips off.',spoil:'The food spoils.'};
+const ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
+function prop(k,x,y){const bar=(a,b,c,d,w=5,col=INK)=>line(a,b,c,d,{w,c:col});
+ if(k==='finger'){bar(x+14,y,x-16,y,7,'#d99a6c')}
+ else if(k==='flip'){wallsw(x-8,y,blink(14));path([[x-30,y-44],[x-10,y-52],[x+10,y-44]],{c:BLUE})}
+ else if(k==='hand'){circ(x,y,9,{f:'#f2c9a0'});for(let i=-1;i<2;i++)bar(x-6,y+i*5,x-17,y+i*7,3,'#c98a5c')}
+ else if(k==='hit'){const a=Math.sin(T*12)*.5;bar(x+6,y+8,x-14,y-14,5,'#8a5a32');rect(x-30+a*8,y-28,24,14,{f:'#888'})}
+ else if(k==='tool'||k==='knife'){bar(x+8,y+4,x-8,y-2,9,k==='knife'?'#444':'#d9452f');bar(x-8,y-2,x-34,y-12,k==='knife'?6:3,'#8a8d99')}
+ else if(k==='phone'){rect(x-12,y-20,24,40,{f:'#fff'});txt('911',x,y+4,13,RED)}
+ else if(k==='cloth'){path([[x-18,y-10],[x+10,y-14],[x+14,y+12],[x-12,y+16],[x-18,y-10]],{f:'#9cc3ff'});drops(x-6,y+18,3)}
+ else if(k==='vacuum'){bar(x+10,y-18,x-18,y+38,5);rect(x-40,y+36,36,20,{f:'#6c7'})}
+ else if(k==='bulb'){bulb(x-8,y-6,0,{plain:1})}
+ else if(k==='tape'){circ(x-6,y,14,{f:'#f2ead0'});circ(x-6,y,5,{f:'#fff'});bar(x-18,y+6,x-44,y+14,6,'#d9c48a')}
+ else if(k==='poster'){rect(x-48,y-30,48,60,{f:'#fff6c8'});txt('POSTER',x-24,y+4,12)}
+ else if(k==='spray'||k==='bucket'){if(k==='spray')rect(x-10,y-16,18,36,{f:'#cde'});else path([[x-16,y-14],[x+14,y-14],[x+8,y+18],[x-10,y+18],[x-16,y-14]],{f:'#ccd3dd'});drops(x-26,y-14,7)}
+ else if(k==='radio'){rect(x-30,y-14,40,28,{f:'#ddd'});circ(x-18,y,7);txt('~ la la ~',x-20,y-24,13,BLUE)}
+ else if(k==='plug'){rect(x-18,y-10,24,20,{f:'#fff'});bar(x-18,y-4,x-28,y-4,3);bar(x-18,y+4,x-28,y+4,3);path([[x+6,y],[x+20,y+24],[x+6,y+44]],{w:4})}
+ else if(k==='wait'){circ(x-10,y-8,18,{f:'#fff'});const a=T*5;bar(x-10,y-8,x-10+Math.cos(a)*14,y-8+Math.sin(a)*14,3);txt('wait...',x-10,y-34,13)}
+ else if(k==='chair'){rect(x-30,y+34,34,8,{f:'#b7793e'});bar(x-26,y+42,x-34,y+68,4);bar(x,y+42,x+8,y+68,4)}
+ else if(k==='towel'){path([[x-36,y-24],[x+4,y-20],[x,y+22],[x-10,y+14],[x-20,y+24],[x-32,y+14],[x-36,y-24]],{f:'#e9a0b8'})}
+ else if(k==='brush'){bar(x+10,y+10,x-12,y-6,5,'#8a5a32');rect(x-28,y-16,16,12,{f:'#333'})}
+ else if(k==='box'){rect(x-30,y-16,36,32,{f:'#d9b98a'});txt('NEW',x-12,y+5,13)}
+ else if(k==='ghost'){const gy=y-40+Math.sin(T*4)*6;path([[x-30,gy+30],[x-30,gy],[x-18,gy-16],[x-4,gy-16],[x+6,gy],[x+6,gy+30],[x-3,gy+22],[x-12,gy+30],[x-21,gy+22],[x-30,gy+30]],{f:'#fff'});circ(x-18,gy,3,{f:INK});circ(x-6,gy,3,{f:INK})}
+ else if(k==='candle'){rect(x-14,y-4,10,28,{f:'#fff'});flame(x-9,y-8,.5)}
+ else if(k==='walk'){txt('closer...',x-10,y-20,14)}
+ else if(k==='bath'){path([[x-54,y+30],[x-46,y+58],[x+6,y+58],[x+14,y+30],[x-54,y+30]],{f:'#cfe6ff'});for(let i=0;i<4;i++)circ(x-42+i*14,y+26+Math.sin(T*3+i)*3,6,{f:'#fff'})}
+ else if(k==='hide'){rect(x-20,y-50,56,118,{f:'#c9a57a'});circ(x-10,y+8,3,{f:INK});txt('closet',x+8,y-30,13)}
+ else if(k==='stick'){bar(x+12,y+4,x-62,y+40,5,'#8a5a32')}
+ else if(k==='rug'){rect(x-52,y+52,60,12,{f:'#d8a0a0'});bar(x+4,y+4,x-20,y+50,3,'#d8a0a0')}
+ else if(k==='foil'){path([[x-28,y-12],[x-8,y-20],[x+8,y-6],[x-2,y+14],[x-24,y+10],[x-28,y-12]],{f:'#dfe4ea'});line(x-22,y-8,x-4,y+6,{c:'#999'})}
+ else if(k==='dryer'){rect(x-34,y-14,34,22,{f:'#d9a3d3'});rect(x-10,y+8,10,18,{f:'#d9a3d3'});for(let i=0;i<3;i++)bar(x-42-((T*40)%10),y-10+i*7,x-52-((T*40)%10),y-10+i*7,2,BLUE)}}
+function drops(x,y,m){for(let i=0;i<m;i++){const f=(T*1.3+i/m)%1;circ(x-f*26-(i%3)*4,y+f*f*46,3,{c:BLUE,f:BLUE})}}
+function flame(x,y,k){path([[x-20*k,y],[x-10*k,y-30*k+Math.sin(T*9+x)*5*k],[x,y-12*k],[x+8*k,y-45*k+Math.cos(T*11+x)*6*k],[x+20*k,y],[x-20*k,y]],{c:RED,f:'#ffb02a'})}
+function actWrong(t,k){const[pr,ef]=WRONG[n][k],hit=2.3,u=Math.max(0,t-hit),e=ease(u/1.2);
+ /* the problem, on the left */
+ g.save();g.translate(0,52);g.scale(.74,.74);const keep=st;st='idle';SC[FIXSCENE[n]]('idle');st=keep;g.restore();
+ /* the kid walks in and does it */
+ const walk=ease(t/1.3),reach=ease((t-1.2)/.9),x=390-92*walk,away=pr==='hide'||pr==='bath';let px=x-20-44*reach,py=178-18*reach;
+ const bob=walk<1?Math.abs(Math.sin(t*11))*4:0,jit=ef==='shock'&&u>0?Math.sin(t*55)*5*(u<2?1:.3):0,tip=ef==='fall'&&u>0?e*1.45:0,up=pr==='chair'?26*reach:0;
+ g.save();g.translate(x+jit,250-up);g.rotate(tip);person(0,-bob,1.35,{arm:[[(px-x)/1.35,(py-250+up)/1.35],[14,-24]]});
+ const hurt=u>0&&['shock','burn','cut','fall','fire'].includes(ef);if(hurt){circ(-5,-86-bob,2,{c:RED,f:RED});circ(5,-86-bob,2,{c:RED,f:RED});circ(0,-77-bob,4,{c:RED})}g.restore();
+ if(!(ef==='fall'&&u>0))prop(pr,px+jit,py);else prop(pr,px,py);
+ if(t>1.9&&!u&&!away)txt('uh oh...',x,110,18,RED);
+ /* and then it happens */
+ if(u>0){const cx=px-18,cy=py-6;
+  if(u<.18){g.fillStyle=ef==='nothing'?'rgba(0,0,0,.05)':'rgba(255,230,120,.75)';g.fillRect(0,0,360,280)}
+  if(ef==='shock'){for(let i=0;i<7;i++){const a=i*.9+Math.floor(T*12);zig(cx+20+Math.cos(a)*(22+i*5),cy+10+Math.sin(a)*(20+i*4),.7+i%3*.3,i%2?RED:'#e0a800')}}
+  if(ef==='burn'){heat(cx,cy);heat(cx+20,cy+12);flame(cx,cy+14,.45*e)}
+  if(ef==='cut'){for(let i=0;i<5;i++){const f=Math.min(1,u*1.4);path([[cx-30+i*18,cy+f*(60+i*8)],[cx-20+i*18,cy-10+f*(60+i*8)],[cx-14+i*18,cy+4+f*(60+i*8)],[cx-30+i*18,cy+f*(60+i*8)]],{f:'#e9f4ff'})}zig(cx+14,cy,1.1)}
+  if(ef==='break'){for(let i=0;i<9;i++){const a=i*.7,d=e*(30+i*7),gx=110+Math.cos(a)*d,gy=130+Math.sin(a)*d*.6+u*u*22;path([[gx,gy],[gx+12,gy-7],[gx+9,gy+9],[gx,gy]],{f:'#e9f4ff'})}line(80,90,112,130,{c:RED,w:4});line(112,130,95,142,{c:RED,w:4});line(95,142,132,180,{c:RED,w:4})}
+  if(ef==='smoke'){smoke(105,150,8);smoke(150,170,5);heat(120,150)}
+  if(ef==='fire'){smoke(120,90,7);for(let i=0;i<5;i++)flame(55+i*36,236-(i%2)*14,.4+e*(.9+(i%2)*.5))}
+  if(ef==='fall'){for(let i=0;i<5;i++){const a=T*4+i*1.26;txt('*',x+70+Math.cos(a)*26,190+Math.sin(a)*10,24,'#e0a800')}}
+  if(ef==='dust'){for(let i=0;i<Math.min(70,u*40);i++){const f=(T*.2+i*.137)%1;circ(cx+rnd(i,3)*240*e-i,cy+30-f*150*e+rnd(i,8)*60,2.5,{c:'#8a4fbf',f:'#8a4fbf'})}}
+  if(ef==='nothing'){const q=44+Math.sin(T*4)*4;txt('?',125,95,q,RED);txt('?',165,115,q*.6,RED);circ(215,70,20,{f:'#fff'});line(215,70,215+Math.cos(T*6)*15,70+Math.sin(T*6)*15,{w:3})}
+  if(ef==='worse'){circ(110,140,40+((u*60)%60),{c:RED,w:3});sparks(110,140);if(u>1)smoke(125,125,4)}
+  if(ef==='trip'){panel(120,130,u<.5?'on':'trip');g.fillStyle=`rgba(20,25,60,${.5*e})`;g.fillRect(0,0,360,280)}
+  if(ef==='spoil'){rect(174,168,52,44,{f:'#cbd99a'});txt('yuck',200,196,18,'#4a6b1f');smoke(200,168,4)}
+  const pop=1+Math.max(0,.5-u)*1.2;txt(RESULT[ef],180,44,26*pop,ef==='nothing'?INK:'#c01810')}
+ else txt(pr==='wait'?'So you wait...':'So you try it...',180,44,22)}
 function draw(t){T=t;ord=0;g.setTransform(2,0,0,2,0,0);g.fillStyle='#fdfaf0';g.fillRect(0,0,360,280);
- g.save();if(st==='wrong'&&t<.7)g.translate(Math.sin(t*60)*5*(1-t/.7),0);
- if(st!=='bad')T=t+.0;SC[FIXSCENE[n]](st);g.restore();T=t;
- if(t>.5&&st!=='bad'){ord=0;const keep=T;T=t-.5;if(st==='good')tick(334,252);else cross(332,250,14);T=keep}
+ g.save();if(st==='wrong'&&t>2.3&&t<3)g.translate(Math.sin(t*60)*6*(3-t)/.7,0);
+ if(st==='wrong')actWrong(t,pickk);else SC[FIXSCENE[n]](st);g.restore();T=t;
+ if(t>(st==='wrong'?3.2:.5)&&st!=='bad'){ord=0;const keep=T;T=t-.5;if(st==='good')tick(334,252);else cross(332,250,14);T=keep}
  if(st==='wrong'){g.strokeStyle=RED;g.lineWidth=4;g.strokeRect(3,3,354,274)}if(st==='good'){g.strokeStyle=GREEN;g.lineWidth=4;g.strokeRect(3,3,354,274)}}
-window.__fix={draw:(i,s,t)=>{n=i;st=s;draw(t)}};
+window.__fix={draw:(i,s,t,k=0)=>{n=i;pickk=k;st=s;draw(t)}};
 })();
 
 /* ---------- the big whiteboard: every circuit on one board, plus wire-it-yourself ---------- */
