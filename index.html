@@ -1138,7 +1138,7 @@ const box=document.createElement('div');box.id='fix';box.style.display='none';
 box.innerHTML=`<style>#fixcv{width:100%;display:block;background:#fdfaf0;border:2px solid #2b2b2b;border-radius:14px}#fixlist button{display:block;width:100%;text-align:left;margin:6px 0}#fixopts button{display:block;width:100%;margin:8px 0;text-align:left}#fixopts button.no{border-color:#d42a20;color:#d42a20}#fixopts button.yes{border-color:#17803d;color:#17803d;background:#eafaea}#fixsay{min-height:5em}#fixopts button:disabled{opacity:.55}#fixopts button.no{text-decoration:line-through}#fixsteps ol{background:#fffdf6;border:2px solid #17803d;border-radius:14px;padding:10px 10px 10px 34px}#fixsteps li{margin:6px 0}#fixsteps h3{margin:8px 0 0}</style>
 <div class="row"><button id="fixback">Back</button><button id="fixvoice">Voice on</button></div>
 <div id="fixpick"><h2>Fix it</h2><p>Something is wrong. Watch it, then pick what you would do.</p><p id="fixscore"></p><div id="fixlist"></div></div>
-<div id="fixplay" style="display:none"><h2 id="fixtitle"></h2><canvas id="fixcv" width="720" height="560"></canvas><p id="fixsay"></p><div id="fixsteps"></div><button id="fixtry" class="pri" style="display:none;width:100%;font-size:22px">Try again</button><div id="fixopts"></div><div class="row"><button id="fixagain">Watch again</button><button id="fixlistbtn">All problems</button><button class="pri" id="fixnext">Next problem</button></div></div>`;
+<div id="fixplay" style="display:none"><h2 id="fixtitle"></h2><canvas id="fixcv" width="720" height="780"></canvas><p id="fixsay"></p><div id="fixsteps"></div><button id="fixtry" class="pri" style="display:none;width:100%;font-size:22px">Try again</button><div id="fixopts"></div><div class="row"><button id="fixagain">Watch again</button><button id="fixlistbtn">All problems</button><button class="pri" id="fixnext">Next problem</button></div></div>`;
 $('home').after(box);
 let done={};try{done=JSON.parse(localStorage.getItem('fixed')||'{}')}catch(e){}
 let n=0,pickk=0,st='bad',t0=0,raf=0,order=[0,1,2];
@@ -1309,11 +1309,24 @@ function actWrong(t,k){const[pr,ef]=WRONG[n][k],hit=2.3,u=Math.max(0,t-hit),e=ea
   if(ef==='spoil'){rect(174,168,52,44,{f:'#cbd99a'});txt('yuck',200,196,18,'#4a6b1f');smoke(200,168,4)}
   const pop=1+Math.max(0,.5-u)*1.2;txt(RESULT[ef],180,44,26*pop,ef==='nothing'?INK:'#c01810')}
  else txt(pr==='wait'?'So you wait...':'So you try it...',180,44,22)}
-function draw(t){T=t;ord=0;g.setTransform(2,0,0,2,0,0);g.fillStyle='#fdfaf0';g.fillRect(0,0,360,280);
+/* breaker, switch and light, drawing themselves under every problem */
+function strip(t){const hit=st==='wrong'&&t>2.3&&WRONG[n][pickk][1]==='trip',lit=st==='good'&&t>1.2;
+ const part=(a)=>Math.max(0,Math.min(1,(t-a)/.45));
+ const wire=(x1,x2,a)=>{const k=part(a);if(!k)return;line(x1,338,x1+(x2-x1)*k,338,{w:3.5});
+  if(lit)for(let i=0;i<3;i++){const f=(t*.9+i/3)%1;circ(x1+(x2-x1)*f,338,3.5,{c:'#e0a800',f:'#ffd24a'})}};
+ g.fillStyle='#fdfaf0';g.fillRect(0,282,360,108);g.strokeStyle='#c9c2ae';g.lineWidth=1.5;g.setLineDash([6,5]);g.beginPath();g.moveTo(12,283);g.lineTo(348,283);g.stroke();g.setLineDash([]);
+ const at=(x,y,a,fn)=>{const k=part(a);if(!k)return;g.save();g.globalAlpha=k;g.translate(x,y);g.scale(.62,.62);fn();g.restore()};
+ wire(84,160,.45);wire(200,276,1.05);
+ at(62,330,0,()=>panel(0,0,hit?'trip':'on'));
+ at(180,332,.75,()=>wallsw(0,0,true));
+ at(298,322,1.35,()=>bulb(0,0,lit?1:0));
+ if(part(0))txt('breaker',62,378,14);if(part(.75))txt('switch',180,378,14);if(part(1.35))txt(hit?'no power':lit?'light on':'light',298,378,14,hit?RED:INK)}
+function draw(t){T=t;ord=0;g.setTransform(2,0,0,2,0,0);g.fillStyle='#fdfaf0';g.fillRect(0,0,360,390);
  g.save();if(st==='wrong'&&t>2.3&&t<3)g.translate(Math.sin(t*60)*6*(3-t)/.7,0);
  if(st==='wrong')actWrong(t,pickk);else SC[FIXSCENE[n]](st);g.restore();T=t;
+ ord=0;strip(t);T=t;
  if(t>(st==='wrong'?3.2:.5)&&st!=='bad'){ord=0;const keep=T;T=t-.5;if(st==='good')tick(334,252);else cross(332,250,14);T=keep}
- if(st==='wrong'){g.strokeStyle=RED;g.lineWidth=4;g.strokeRect(3,3,354,274)}if(st==='good'){g.strokeStyle=GREEN;g.lineWidth=4;g.strokeRect(3,3,354,274)}}
+ if(st==='wrong'){g.strokeStyle=RED;g.lineWidth=4;g.strokeRect(3,3,354,384)}if(st==='good'){g.strokeStyle=GREEN;g.lineWidth=4;g.strokeRect(3,3,354,384)}}
 window.__fix={draw:(i,s,t,k=0)=>{n=i;pickk=k;st=s;draw(t)}};
 })();
 
