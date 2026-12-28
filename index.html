@@ -483,6 +483,70 @@ radio:{t:'Remotes, Wi-Fi and radio',steps:[
  'Some switches use Zigbee or Z Wave radio instead. They talk to a small box called a hub. Some plugged in devices pass the message along, like a relay race.',
  'Bluetooth goes straight from your phone, but only nearby. A T.V. style remote uses invisible light called infrared, not radio. It has to be pointed, and walls block it.',
  'Your turn. Tap the remote, the phone, or the hub. On most smart switches, the wall button still works when the Wi-Fi is down.']}});
+Object.assign(SEE,{
+inter:{t:'Inside an intermediate switch',steps:[
+ 'Sometimes three switches control one light, like at both ends of a long hall and in the middle. The middle one is called an intermediate switch, or a four way switch.',
+ 'The two end switches are ordinary two-way switches. Each one picks the top wire or the bottom wire, just like before.',
+ 'The middle switch has four screws. In one position, the wires go straight through. Top stays top, and bottom stays bottom.',
+ 'Flip it, and the wires cross over. What came in on top now leaves on the bottom.',
+ 'So every flip of any switch changes whether the path is complete. You can add as many middle switches as you like.',
+ 'Your turn. Tap the left, middle, or right switch, and follow the blue dots.']},
+mech:{t:'Mechanical or electronic?',steps:[
+ 'Both kinds turn a light on and off, but they do it in very different ways.',
+ 'A mechanical switch moves a piece of metal. When the metal touches, the path is complete. When there is an air gap, nothing flows.',
+ 'The click you hear is a spring snapping the metal across quickly, so the tiny spark at the contacts does not last.',
+ 'An electronic switch has a part with nothing moving inside. A tiny control signal tells it to let electricity through, or to hold it back.',
+ 'It can turn on and off thousands of times a second, so it can dim, use timers, and listen to sensors. It may leak a tiny trickle even when off.',
+ 'Your turn. Tap each side and compare them.']},
+smart:{t:'Inside a smart switch',steps:[
+ 'A smart switch looks like a wall switch, but there is a tiny computer behind the button.',
+ 'A small power supply takes a little electricity to keep the computer and radio awake, even when your light is off. That is why many smart switches need a neutral wire.',
+ 'The radio listens for messages from your phone, a hub, or a voice assistant.',
+ 'When a message says on, the computer powers a little coil. The coil becomes a magnet and pulls a metal arm closed. That part is called a relay.',
+ 'The button on the front talks to the same computer, so it still works if the Wi-Fi is down. It does not work if the power is out.',
+ 'Your turn. Tap the wall button or the phone, and watch the relay move.']},
+timer:{t:'How a timer switch works',steps:[
+ 'A timer switch turns a light on and off by the clock, so nobody has to remember.',
+ 'Inside is either a small motor turning a dial, or a little electronic clock counting seconds.',
+ 'On a dial timer, you push down pins or tabs for the hours you want the light on.',
+ 'As the dial turns, the tabs press a tiny switch closed. When they pass, it opens again.',
+ 'If the power goes out, a mechanical dial stops and falls behind. Many electronic ones keep time with a small backup battery.',
+ 'Your turn. Drag around the dial to move the time, and watch the lamp.']},
+pull:{t:'Inside a pull chain',steps:[
+ 'A pull chain switch has one handle, the chain, but it can turn the light both on and off.',
+ 'When you pull, the chain turns a little wheel one step, and stretches a spring.',
+ 'Let go, and the spring pulls the chain back. The wheel stays where it is.',
+ 'The wheel has metal pads and gaps. On one step a pad joins the two contacts, and the light is on. On the next step there is a gap, and it is off.',
+ 'Some lamps and ceiling fans add more steps, so each pull picks low, medium, high, then off.',
+ 'Your turn. Tap to pull the chain.']},
+gfci:{t:'Inside a safety outlet',steps:[
+ 'A safety outlet, also called a G F C I, is used near water, like in kitchens, bathrooms, garages, and outdoors.',
+ 'Electricity goes out on one wire and comes back on the other. Inside, a sensing ring compares the two.',
+ 'When everything is right, the amount going out matches the amount coming back.',
+ 'If some of it escapes, through water or a person, less comes back. The ring notices the difference.',
+ 'In a tiny fraction of a second it snaps the circuit open. Press reset only after the problem is gone, and test it regularly.',
+ 'Your turn. Tap the water to make a leak, then tap reset.']},
+ground:{t:'What the ground wire does',steps:[
+ 'Many cords have a third, round prong. It connects to the ground wire, a safety path that normally carries nothing.',
+ 'The ground wire is attached to the metal case of things like a washer or a metal lamp.',
+ 'Now suppose a wire inside comes loose and touches the case. The case is suddenly live.',
+ 'With a ground wire, the current rushes down that easy path. The rush trips the breaker, and the case becomes safe.',
+ 'Without it, the case can stay live and wait for someone to touch it. Never cut off the third prong.',
+ 'Your turn. Tap the green wire to remove it or put it back, and tap the appliance to loosen the wire.']},
+series:{t:'Series and parallel, side by side',steps:[
+ 'There are two ways to connect more than one bulb. In a line, called series, or side by side, called parallel.',
+ 'In series, the same electricity must pass through every bulb, one after another. They share the push, so each one glows dimmer.',
+ 'If one bulb comes out of a series string, the path is broken, and they all go dark.',
+ 'In parallel, every bulb has its own path. Each gets the full push and shines brightly.',
+ 'Take one out, and the others stay on. That is how the lights in a house are wired.',
+ 'Your turn. Tap a bulb to take it out or put it back.']},
+elec:{t:'What is moving in the wire?',steps:[
+ 'Everything is made of tiny atoms, and metals have some loose electrons that can wander.',
+ 'A wire is full of them already. With no push, they jiggle around but do not go anywhere together.',
+ 'A battery or the power company gives a push. That push is called voltage.',
+ 'Close the switch to make a full loop, and they all drift along. The amount flowing is called current.',
+ 'Electrons drift slowly, but the push travels around the loop almost instantly. So the light comes on right away.',
+ 'Your turn. Tap the switch, and drag along the bottom to change the push.']}});
 (()=>{const cv=$('seecv'),g=cv.getContext('2d'),W=360,H=420;let kind='motion',n=0,playing=false,px=60,py=150,drag=false,light=.7,on=false,a=false,b=false,manual=false,heat=0,tripped=false,raf=0,t0=0,hist=[],last=[0,0],warm=0;
  const ink='#26304a',red='#e0342b';
  let seed=1;const j=a=>{seed=(seed*16807)%2147483647;return(seed/2147483647-.5)*a};
@@ -594,15 +658,110 @@ radio:{t:'Remotes, Wi-Fi and radio',steps:[
   if(n===4){line([[82,330],[226,230]],red,3);text('infrared blocked',150,286,16,red);ring(228,228,10,red,null,3)}
   if(n===0)waves(180,205,time,'#1c6fd1');
   if(msg){const P=msg.pts,leg=650,u=(time-msg.t)/leg,i=Math.floor(u);if(i>=P.length-1){lampOn=!lampOn;sfx(lampOn?'on':'off');msg=null}else{const[a,c]=[P[i],P[i+1]],f=Math.max(0,u-i),x=a[0]+(c[0]-a[0])*f,y=a[1]+(c[1]-a[1])*f;g.setLineDash([5,7]);line([a,c],'#1c6fd1',1.5);g.setLineDash([]);waves(a[0],a[1],time,'#1c6fd1');ring(x,y,9,ink,'#6cb2ff');text(msg.from==='remote'?'code':'ON / OFF',x,y-16,14,'#1c6fd1')}}}
- function frame(time){seed=7+Math.floor(time/260)%3;const r=devicePixelRatio||1;if(cv.width!==W*r){cv.width=W*r;cv.height=H*r}g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,H);({motion,light:lightv,led:ledv,bulb:bulbv,oneway:onewayv,twoway:twowayv,dimmer:dimmerv,breaker:breakerv,ledwork:ledworkv,types:typesv,radio:radiov})[kind](time);raf=requestAnimationFrame(frame)}
+ /* ---- nine more take-apart views ---- */
+ let c3=false,pulls=0,pullT=-1e4,hour=17,leak=false,popped=false,grounded=true,loose=false,out=[0,0,0,0,0,0],closed=false,relay=false,side=0;
+ function xreset(){c3=false;pulls=0;pullT=-1e4;hour=17;leak=false;popped=false;grounded=true;loose=false;out=[0,0,0,0,0,0];closed=false;relay=false}
+ const dash=(a,b,c=ink)=>{g.setLineDash([6,6]);line([a,b],c,1.5);g.setLineDash([])};
+ function interv(time){if(!manual){const k=n<2?0:n===2?0:n===3?1:Math.floor(time/1600)%4;c3=n===3||n>=4&&!!(k&1);a=n>=4&&!!(k&2);b=false}
+  const lit=(a!==b)===c3,ay=a?250:150,by=b?250:150;glowball(312,72,64,lit?.9:0);lamp(lit,312,72,-56);
+  line([[10,200],[34,200]],ink,5);line([[34,200],[64,ay]],'#c25a16',8);line([[326,200],[296,by]],'#c25a16',8);line([[326,200],[350,200],[350,92],[312,92]],ink,4);
+  line([[64,150],[130,150]],red,5);line([[64,250],[130,250]],'#4a5270',5);line([[230,150],[296,150]],red,5);line([[230,250],[296,250]],'#4a5270',5);
+  box(122,118,116,164,'#fffdf6');line([[130,150],[230,c3?250:150]],'#c25a16',8);line([[130,250],[230,c3?150:250]],'#c25a16',8);
+  for(const[x,y]of[[34,200],[64,150],[64,250],[130,150],[130,250],[230,150],[230,250],[296,150],[296,250],[326,200]])ring(x,y,7,ink,'#d9a22b');
+  if(lit){const m1=a?250:150,m2=c3?400-m1:m1;flow([[10,200],[34,200],[64,m1],[130,m1],[230,m2],[296,m2],[326,200],[350,200],[350,92],[312,92]],time,true)}
+  text(c3?'crossed':'straight',180,106,20,red);text('left',62,306,18);text('middle',180,306,18);text('right',298,306,18);lever(48,356,a);lever(162,356,c3);lever(282,356,b);
+  text(lit?'path complete: ON':'path broken: OFF',160,40,21,lit?red:ink)}
+ function mechv(time){if(!manual){const t=Math.floor(time/1500)%2;on=n>=1&&n!==3&&n!==4?!!t:false;lampOn=n>=3&&(n===4?Math.floor(time/130)%2===0:!!t)}
+  line([[180,20],[180,380]],'#8a93a8',1.5);text('mechanical',90,30,21,red);text('electronic',270,30,21,red);
+  lamp(on,90,90,-52);line([[20,230],[55,230]],ink,4);line([[125,230],[160,230],[160,104],[90,104]],ink,4);ring(55,230,8,ink,'#d9a22b');ring(125,230,8,ink,'#d9a22b');line([[55,230],on?[125,230]:[110,188]],'#c25a16',8);
+  const s=[[90,on?230:209]];for(let i=1;i<6;i++)s.push([90+(i%2?10:-10),(on?230:209)+i*(on?13:17)]);line(s,'#8a93a8',2);
+  if(on)flow([[20,230],[160,230],[160,104],[90,104]],time,true);else text('gap',130,190,17,red);if(on&&(time%1500)<250){for(let i=0;i<4;i++)line([[125,230],[125+Math.cos(i*1.6)*16,230+Math.sin(i*1.6)*16]],'#e0a100',2);text('click',60,190,19,red)}
+  text('metal moves',90,330,17);
+  lamp(lampOn,270,90,-52);box(230,190,80,80,'#3a4260');text('no moving',270,228,15,'#fff');text('parts',270,246,15,'#fff');line([[200,215],[230,215]],ink,4);line([[310,215],[340,215],[340,104],[270,104]],ink,4);
+  line([[270,330],[270,270]],lampOn?'#2a6fd6':'#8a93a8',3);text(lampOn?'signal: let it through':'signal: hold',270,350,16,lampOn?'#2a6fd6':ink);if(lampOn)flow([[200,215],[230,215],[310,215],[340,215],[340,104],[270,104]],time,true)}
+ function smartv(time){if(!manual){relay=n===3||n===4?Math.floor(time/1800)%2===0:false}
+  box(20,40,240,320,'#fffdf6');text('behind the button',140,30,17);
+  lamp(relay,312,100);box(40,60,90,56,n===1?'#ffe9a8':'#e9e6da');text('power',85,86,17);text('supply',85,106,17);
+  box(150,60,90,56,n===2?'#ffe9a8':'#e9e6da');text('radio',195,94,18);if(n===2||msg)waves(195,56,time,'#1c6fd1');
+  box(90,152,100,60,'#3a4260');text('tiny computer',140,188,15,'#fff');line([[85,116],[110,152]],ink,2.5);line([[195,116],[170,152]],ink,2.5);
+  const coil=[];for(let i=0;i<=30;i++)coil.push([70+Math.sin(i*1.26)*14,262+i*1.7]);line(coil,relay?'#e0342b':'#8a93a8',3);line([[140,212],[96,262]],relay?red:'#8a93a8',2.5);
+  if(relay){for(const r of[24,34])ring(70,288,r,'#e8a0a0',null,1.2);text('magnet on',70,338,15,red)}else text('coil',70,338,15);
+  line([[92,296],[140,296]],ink,5);line([[140,296],relay?[200,296]:[192,266]],'#c25a16',8);ring(140,296,7,ink,'#d9a22b');ring(200,296,7,ink,'#d9a22b');line([[200,296],[300,296],[300,112]],ink,4);
+  if(relay)flow([[92,296],[200,296],[300,296],[300,112]],time,true);text('relay',170,330,17);
+  box(276,330,44,70,'#fffdf6');box(281,338,34,46,'#9cc3ff');text('phone',298,416,15);box(30,378,110,32,n===4?'#ffe9a8':'#e9e6da');text('wall button',85,400,17);
+  if(msg){const u=(time-msg.t)/650;if(u>=1){relay=!relay;sfx(relay?'on':'off');msg=null}else{const s=msg.from==='phone'?[298,340]:[85,378],x=s[0]+(140-s[0])*u,y=s[1]+(182-s[1])*u;ring(x,y,9,ink,'#6cb2ff');dash(s,[140,182],'#1c6fd1')}}}
+ function timerv(time){if(!manual)hour=n<2?17:(17+time/700)%24;const lit=hour>=18&&hour<23,cx=150,cy=190,R=105,A=h=>h/24*6.283-1.571;
+  ring(cx,cy,R+22,ink,'#fffdf6',3);for(let h=18;h<23;h++){const q=A(h),w=A(h+1);g.fillStyle=n>=2?'#e0792b':'#d8d4c8';g.beginPath();g.arc(cx,cy,R+18,q,w-.03);g.arc(cx,cy,R+2,w-.03,q,true);g.fill()}
+  for(let h=0;h<24;h+=3){const q=A(h);text([ '12 AM','3','6','9','12 PM','3','6','9'][h/3],cx+Math.cos(q)*(R-24),cy+Math.sin(q)*(R-24)+5,15)}
+  const q=A(hour);line([[cx,cy],[cx+Math.cos(q)*(R-42),cy+Math.sin(q)*(R-42)]],red,5);ring(cx,cy,9,ink,'#c9ced9');
+  lamp(lit,318,80);if(lit)glowball(318,80,55,.8);line([[300,190],[318,190]],ink,4);line([[318,190],lit?[344,190]:[338,168]],'#c25a16',7);text(lit?'closed':'open',322,220,16);
+  const h=Math.floor(hour),m=Math.floor((hour%1)*4)*15;text(((h%12)||12)+':'+(m?m:'00')+(h<12?' AM':' PM'),150,346,28);text(lit?'light ON':'light OFF',150,376,21,lit?red:ink);text('orange tabs: on from 6 to 11 at night',180,406,16)}
+ function pullv(time){if(!manual){const k=Math.floor(time/2200);if(n>=1&&k!==lastBeep){lastBeep=k;pulls++;pullT=time}}
+  const u=Math.min(1,(time-pullT)/600),down=u<1?Math.sin(u*3.14)*40:0,lit=pulls%2===1,turn=(pulls-1+Math.min(1,u*2))*1.571;
+  const cx=150,cy=160;box(60,70,180,190,'#fffdf6');lamp(lit,300,80);if(lit)glowball(300,80,60,.8);ring(cx,cy,56,ink,'#c9ced9',3);
+  for(let i=0;i<4;i++){const q=turn+i*1.571;if(i%2)ring(cx+Math.cos(q)*44,cy+Math.sin(q)*44,12,ink,'#d9a22b');line([[cx,cy],[cx+Math.cos(q+.78)*60,cy+Math.sin(q+.78)*60]],ink,1.5)}ring(cx,cy,8,ink,'#8a93a8');
+  line([[20,160],[cx-58,160]],ink,4);line([[cx+58,160],[280,160],[280,112]],ink,4);line([[cx-58,160],[cx-44,160]],'#c25a16',8);line([[cx+44,160],[cx+58,160]],'#c25a16',8);
+  if(lit)flow([[20,160],[cx-44,160],[cx,160],[cx+44,160],[280,160],[280,112]],time,true);
+  const sp=[];for(let i=0;i<9;i++)sp.push([cx+52+(i%2?9:-9),196+i*(5+down/10)]);line(sp,'#8a93a8',2);text('spring',cx+100,226,15);
+  for(let i=0;i<9;i++)ring(cx+52,240+down+i*11,5,ink,'#d9a22b');box(cx+43,338+down,18,26,'#c25a16');text('pull',cx+100,360+down,18,red);
+  text(lit?'pad joins the contacts: ON':'gap at the contacts: OFF',180,44,20,lit?red:ink);text('wheel',cx-60,250,15);text('pulls so far: '+pulls,90,400,17)}
+ function gfciv(time){if(!manual){const k=(time%5200)/5200;leak=(n===3||n===4)&&k>.35;popped=(n===4&&k>.45)||(n===3&&k>.8)}
+  const live=!popped;box(20,70,100,150,'#fffdf6');text('safety outlet',70,58,17);
+  for(const dx of[52,84])for(const dy of[90,112])line([[dx,dy],[dx,dy+12]],ink,3);box(44,150,52,18,'#e9e6da');text('TEST',70,164,13);box(44,174,52,18,popped?red:'#4aa85a');text(popped?'RESET':'ON',70,188,13,'#fff');
+  ring(170,160,34,ink,null,9);ring(170,160,34,popped?red:'#d9a22b',null,4);text('sensing ring',170,222,16);
+  line([[120,135],[140,135]],ink,4);line([[140,135],popped?[160,112]:[168,135]],'#c25a16',7);line([[168,135],[280,135]],red,4);line([[280,190],[120,190]],'#4a5270',4);
+  box(276,118,60,90,'#dbe7fb');text('hair',306,156,17);text('dryer',306,176,17);
+  if(live){flow([[120,135],[280,135]],time,true,1.3);flow([[280,190],[120,190]],time,true,leak?.5:1.3)}
+  text('going out',226,120,16,red);text('coming back',228,212,16,'#4a5270');
+  g.fillStyle=leak?'#9fd0ff':'#e3f0fb';g.beginPath();g.ellipse(270,300,70,18,0,0,7);g.fill();ring(270,300,3,'#2a6fd6','#2a6fd6');text('water',270,338,17);
+  if(leak){dash([296,208],[282,292],red);for(let i=0;i<3;i++){const f=(time/700+i/3)%1;if(live)ring(296-14*f,208+84*f,4,red,'#ff9a8a',1)}text('some escapes',296,258,16,red)}
+  const o=popped?0:leak?5.0:5.0,bk=popped?0:leak?4.7:5.0;text('out: '+(popped?'0':'5.000')+' amps',90,296,22);text('back: '+(popped?'0':leak?'4.994':'5.000')+' amps',90,326,22,leak&&!popped?red:ink);
+  text(popped?'SNAP: circuit opened':leak?'they do not match!':'they match',180,390,23,popped||leak?red:'#17803d')}
+ function groundv(time){if(!manual){grounded=n!==4;loose=n===2||n===3||n===4}
+  const tripped2=loose&&grounded&&(n!==2);box(30,70,66,90,'#e9e6da');text('breaker',63,60,17);box(48,tripped2?118:88,30,30,tripped2?red:'#555');text(tripped2?'TRIPPED':'on',63,178,16,tripped2?red:ink);
+  box(150,100,120,130,loose&&!tripped2?'#ffd5cc':'#eef');ring(210,170,40,ink,'#fff',3);text('washer',210,92,18);
+  line([[96,100],[150,120]],ink,4);const tip=loose?[268,135]:[200,135];line([[150,120],[180,120],tip],red,4);if(loose){line([[262,128],[276,142]],'#e0a100',3);line([[276,128],[262,142]],'#e0a100',3)}
+  if(grounded){line([[270,200],[300,200],[300,330],[60,330],[60,160]],'#17803d',5);text('ground wire',170,322,17,'#17803d')}else{dash([270,200],[300,200],'#8a93a8');text('no ground wire',180,322,17,red)}
+  line([[280,360],[340,360]],ink,3);line([[292,368],[328,368]],ink,3);line([[304,376],[316,376]],ink,3);
+  if(loose&&grounded&&!tripped2)flow([[96,100],[150,120],[268,135],[270,200],[300,200],[300,330],[60,330],[60,160]],time,true,3);
+  const danger=loose&&!grounded;const px2=320;ring(px2,150,12,ink,'#fff');line([[px2,162],[px2,206]]);line([[px2-14,240],[px2,206],[px2+14,240]]);line([[px2,176],danger?[272,170]:[px2-20,196]]);
+  if(danger){for(let i=0;i<3;i++){const x=274+i*13,y=150+(Math.floor(time/120)+i)%3*8;line([[x,y-12],[x-6,y],[x+3,y],[x-3,y+13]],red,3)}text('SHOCK',308,120,23,red)}
+  text(!loose?'all safe: ground carries nothing':tripped2?'breaker tripped: case is safe':danger?'case is live!':'the case is live, watch...',180,400,20,danger?red:ink)}
+ function seriesv(time){if(!manual){out=[0,0,0,0,0,0];if(n===2)out[1]=1;if(n===4)out[4]=1}
+  const bulbx=(x,y,lit,gone)=>{if(gone){ring(x,y,17,'#8a93a8');text('out',x,y+5,15,red);return}if(lit)glowball(x,y,44,lit);ring(x,y,17,ink,lit>.6?'#ffd84a':lit?'#f1e2a0':'#fffdf6');line([[x-6,y+4],[x-2,y-5],[x+2,y+3],[x+6,y-4]],'#c25a16',1.6)};
+  const sOn=!out[0]&&!out[1]&&!out[2];text('series: one path',180,28,21,red);
+  line([[30,110],[30,60],[330,60],[330,110]],ink,4);line([[30,110],[30,140],[70,140]],ink,4);line([[330,110],[330,140],[290,140]],ink,4);box(150,126,60,28,'#c9e2b8');text('power',180,145,14);line([[70,140],[150,140]],ink,4);line([[210,140],[290,140]],ink,4);
+  [90,180,270].forEach((x,i)=>bulbx(x,60,sOn?.4:0,out[i]));if(sOn)flow([[180,140],[30,140],[30,60],[330,60],[330,140],[210,140]],time,true,.6);
+  text('parallel: a path each',180,196,21,red);line([[40,230],[320,230]],ink,4);line([[40,340],[320,340]],ink,4);line([[40,230],[40,265]],ink,4);box(14,265,52,40,'#c9e2b8');text('power',40,290,14);line([[40,305],[40,340]],ink,4);
+  [130,220,310].forEach((x,i)=>{const gone=out[3+i];line([[x,230],[x,268]],ink,3);line([[x,302],[x,340]],ink,3);bulbx(x,285,gone?0:1,gone);if(!gone)flow([[40,265],[40,230],[x,230],[x,340],[40,340],[40,305]],time,true,1)});
+  text('tap any bulb',180,396,18)}
+ function elecv(time){if(!drag&&!manual)light=n<2?0:.65;if(!manual)closed=n>=3;const p=closed?light:0;
+  const loop=[[50,120],[310,120],[310,300],[50,300],[50,120]];line([[50,190],[50,120],[310,120],[310,180]],ink,16);line([[310,240],[310,300],[50,300],[50,230]],ink,16);
+  line([[50,190],[50,120],[310,120],[310,180]],'#f3c9a0',11);line([[310,240],[310,300],[50,300],[50,230]],'#f3c9a0',11);
+  box(28,190,44,40,'#c9e2b8');text('push',50,215,15);line([[310,180],closed?[310,240]:[336,230]],'#c25a16',8);ring(310,180,8,ink,'#d9a22b');ring(310,240,8,ink,'#d9a22b');text(closed?'closed':'open',338,262,15);
+  if(p)glowball(180,120,70,p);ring(180,120,24,ink,p>.6?'#ffd84a':p?'#f1e2a0':'#fffdf6');
+  const P=2*(260+180);for(let i=0;i<34;i++){let d=(i*P/34+(p?time*.09*p:0))%P,x,y;if(d<260){x=50+d;y=120}else if(d<440){x=310;y=120+d-260}else if(d<700){x=310-(d-440);y=300}else{x=50;y=300-(d-700)}
+   const jig=Math.sin(time/90+i*9)*2.5;if(x===310&&!closed&&y>182&&y<238||x===50&&y>188&&y<232||Math.hypot(x-180,y-120)<24)continue;ring(x+jig,y+Math.cos(time/80+i*5)*2.5,4,'#1c6fd1','#6cb2ff',1)}
+  text('electrons',180,276,17,'#1c6fd1');ring(180,210,38,'#8a93a8');ring(180,210,9,ink,'#e98d86');ring(180+Math.cos(time/500)*38,210+Math.sin(time/500)*38,5,'#1c6fd1','#6cb2ff',1);text('one atom',180,166,14,'#6a7290');
+  box(30,350,300,14,'#e9e6da');g.fillStyle='#4f98e8';g.fillRect(32,352,296*light,10);ring(32+296*light,357,10,ink,'#ffd54a');text('push (voltage)',80,390,17);text('flow (current): '+Math.round(p*100),260,390,17);text('drawing only, not to scale',180,414,13,'#6a7290')}
+ function xtap(x,y){if(kind==='inter'){if(x<120)a=!a;else if(x<240)c3=!c3;else b=!b;clack()}
+  if(kind==='mech'){if(x<180){on=!on;clack()}else{lampOn=!lampOn;sfx('blip')}}
+  if(kind==='smart'){if(x>240&&y>310){msg={from:'phone',t:performance.now()};sfx('radio')}else if(y>360){msg={from:'wall',t:performance.now()};sfx('tap')}}
+  if(kind==='pull'){pulls++;pullT=performance.now();clack()}
+  if(kind==='gfci'){if(x>180&&y>260){leak=!leak;sfx('tap');if(leak&&!popped)setTimeout(()=>{if(kind==='gfci'&&leak){popped=true;sfx('trip')}},700)}else if(x<130&&y>145&&y<170){popped=true;sfx('trip')}else if(x<130&&y>=170){if(!leak){popped=false;sfx('on')}else{sfx('trip');popped=true}}}
+  if(kind==='ground'){if(y>270)grounded=!grounded;else if(x>140&&x<280)loose=!loose;sfx(loose&&grounded?'trip':'tap')}
+  if(kind==='series'){const i=y<120?[90,180,270].findIndex(v=>Math.abs(x-v)<30):y>250&&y<320?[130,220,310].findIndex(v=>Math.abs(x-v)<30)+3:-1;if(i>=0&&!(y>=120&&i<3)&&(y<120||i>=3)){out[i]^=1;sfx('tap')}}
+  if(kind==='elec'&&x>270&&y>160&&y<270){closed=!closed;clack()}}
+ function xdrag(x,y){if(kind==='timer'){hour=((Math.atan2(y-190,x-150)+1.571)/6.283*24+24)%24;return true}if(kind==='elec'){if(y>330)light=Math.max(0,Math.min(1,(x-32)/296));return true}return['inter','mech','smart','pull','gfci','ground','series'].includes(kind)}
+ function frame(time){seed=7+Math.floor(time/260)%3;const r=devicePixelRatio||1;if(cv.width!==W*r){cv.width=W*r;cv.height=H*r}g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,H);({motion,light:lightv,led:ledv,bulb:bulbv,oneway:onewayv,twoway:twowayv,dimmer:dimmerv,breaker:breakerv,ledwork:ledworkv,types:typesv,radio:radiov,inter:interv,mech:mechv,smart:smartv,timer:timerv,pull:pullv,gfci:gfciv,ground:groundv,series:seriesv,elec:elecv})[kind](time);raf=requestAnimationFrame(frame)}
  const key=()=>'v-'+kind+'-'+n;
  function step(k){manual=false;const s=SEE[kind];n=Math.max(0,Math.min(s.steps.length-1,k));hush();$('seecap').textContent=s.steps[n];$('seenum').textContent=(n+1)+' of '+s.steps.length;if(n===4&&kind==='motion'){px=230;py=160}
   if(n===s.steps.length-1)playing=true;
   if(voice){load(who);play(key(),()=>{if(playing&&n<s.steps.length-1)setTimeout(()=>{if($('see').style.display==='block'&&playing)step(n+1)},1800)},()=>{})}
   $('seeplay').textContent=playing?'Pause':'Play';$('seevoice').textContent=voice?'Voice on':'Voice off'}
- window.openSee=k=>{kind=k;msg=null;lampOn=false;manual=on=a=b=tripped=false;heat=0;n=0;playing=true;hist=[];px=60;py=150;hush();$('see').style.display='block';$('home').style.display='none';$('lesson').style.display='none';$('seetitle').textContent=SEE[k].t;cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);step(0);scrollTo(0,0)};
- const move=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;if(kind==='motion'){px=Math.max(20,Math.min(340,x));py=Math.max(60,Math.min(230,y))}else light=Math.max(0,Math.min(1,(x-30)/300))};
- cv.onpointerdown=e=>{drag=true;manual=true;const r=cv.getBoundingClientRect();if(kind==='types'){const y=(e.clientY-r.top)*H/r.height,i=Math.floor((y-34)/78);if(i>=0&&i<4)pick=i}if(kind==='oneway'){on=!on;sfx(on?'on':'off')}if(kind==='twoway'){e.clientX-r.left<r.width/2?a=!a:b=!b;clack()}if(kind==='types')sfx('tap');if(kind==='radio'){const q=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height,hit=['remote','phone','hub'].find(k=>Math.hypot(q-SPOT[k][0],y-SPOT[k][1])<52);if(hit)send(hit,performance.now())}cv.setPointerCapture(e.pointerId);move(e)};cv.onpointermove=e=>{if(drag)move(e)};cv.onpointerup=cv.onpointercancel=()=>drag=false;
+ window.openSee=k=>{xreset();kind=k;msg=null;lampOn=false;manual=on=a=b=tripped=false;heat=0;n=0;playing=true;hist=[];px=60;py=150;hush();$('see').style.display='block';$('home').style.display='none';$('lesson').style.display='none';$('seetitle').textContent=SEE[k].t;cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);step(0);scrollTo(0,0)};
+ const move=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;if(xdrag(x,y))return;if(kind==='motion'){px=Math.max(20,Math.min(340,x));py=Math.max(60,Math.min(230,y))}else light=Math.max(0,Math.min(1,(x-30)/300))};
+ cv.onpointerdown=e=>{drag=true;manual=true;const r=cv.getBoundingClientRect();xtap((e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height);if(kind==='types'){const y=(e.clientY-r.top)*H/r.height,i=Math.floor((y-34)/78);if(i>=0&&i<4)pick=i}if(kind==='oneway'){on=!on;sfx(on?'on':'off')}if(kind==='twoway'){e.clientX-r.left<r.width/2?a=!a:b=!b;clack()}if(kind==='types')sfx('tap');if(kind==='radio'){const q=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height,hit=['remote','phone','hub'].find(k=>Math.hypot(q-SPOT[k][0],y-SPOT[k][1])<52);if(hit)send(hit,performance.now())}cv.setPointerCapture(e.pointerId);move(e)};cv.onpointermove=e=>{if(drag)move(e)};cv.onpointerup=cv.onpointercancel=()=>drag=false;
  $('seenext').onclick=()=>step(n+1);$('seeprev').onclick=()=>step(n-1);$('seeplay').onclick=()=>{playing=!playing;if(playing)step(n);else{hush();$('seeplay').textContent='Play'}};
  $('seevoice').onclick=()=>{voice=!voice;btns();step(n)};
  $('seeback').onclick=()=>{hush();cancelAnimationFrame(raf);$('see').style.display='none';$('home').style.display=''};
@@ -615,7 +774,12 @@ let tts=null;
  let saved;try{saved=localStorage.getItem('voice')}catch(e){}if(saved&&saved.startsWith('c:')){who=saved;document.querySelectorAll('.who select').forEach(e=>e.value=who)}
  tts.soundButton&&tts.soundButton($('soundslot')).then(own=>{$('soundslot').style.display=own?'block':'none'}).catch(()=>{})})().catch(()=>{});
 const HOUSEKEY=/^r-(\d+)$/;
-function textFor(k){let m;if(m=k.match(HOUSEKEY))return HOUSE_LINES[+m[1]];if(m=k.match(/^v-(\w+)-(\d+)$/))return SEE[m[1]].steps[+m[2]];if(/^[hbs]/.test(k))return cur.steps[+k.split('-')[1]][0];m=k.match(/^(\d+)-(\d+)$/);return m?L[+m[1]].steps[+m[2]][0]:''}
+/* each lesson can jump straight to its take-apart view */
+(()=>{const MAP={'How a light works':['bulb','elec'],'One-way switch':['oneway'],'Two-way switches':['twoway'],'Intermediate switch':['inter'],'Dimmers':['dimmer'],'Motion sensors':['motion'],'Light sensors':['light','led'],'Mechanical vs electronic':['mech'],'Smart switches':['smart','radio'],'Series and parallel':['series'],'Breakers and ground':['breaker','gfci','ground'],'What is electricity?':['elec'],'Kinds of bulbs':['types','ledwork'],'Kinds of switches':['pull','timer','dimmer']};
+ const row=document.createElement('div');row.className='row';row.id='apart';row.style.flexWrap='wrap';const css=document.createElement('style');css.textContent='#apart button{font-size:15px;padding:6px 8px;min-height:0}';document.head.append(css);$('stage').after(row);
+ const fill=()=>{row.textContent='';const keys=MAP[$('title').textContent]||[];row.style.display=keys.length?'':'none';keys.forEach(k=>{const b=document.createElement('button');b.textContent=SEE[k].t;b.onclick=()=>{stopPen();cancelAnimationFrame(camRaf);clearTimeout(underT);openSee(k)};row.append(b)})};
+ new MutationObserver(fill).observe($('title'),{childList:true,characterData:true,subtree:true});fill()})();
+function textFor(k){let m;if(m=k.match(/^w-(\d+)$/))return BOARD[+m[1]].say;if(m=k.match(/^f-(\d+)-(\w)$/))return m[2]==='p'?SCEN[+m[1]][4]+' What would you do?':(m[2]==='2'?'Yes. ':'Not that one. ')+FIX[+m[1]][+m[2]*2+1];if(m=k.match(HOUSEKEY))return HOUSE_LINES[+m[1]];if(m=k.match(/^v-(\w+)-(\d+)$/))return SEE[m[1]].steps[+m[2]];if(/^[hbs]/.test(k))return cur.steps[+k.split('-')[1]][0];m=k.match(/^(\d+)-(\d+)$/);return m?L[+m[1]].steps[+m[2]][0]:''}
 
 /* ---------- menu ---------- */
 const ic=['M20 30a12 12 0 1 1 20 0l-4 8h-12zM24 44h12','M14 8h32v40H14zM24 36l12-18','M6 16h14v24H6zM40 16h14v24H40zM20 22h20M20 34h20','M6 18h10v20H6zM25 18h10v20H25zM44 18h10v20H44zM16 22l9 12M16 34l9-12M35 22h9M35 34h9','M30 8a20 20 0 1 0 .1 0zM30 28l10-12','M14 40a16 16 0 0 1 32 0zM30 6v10M10 14l7 8M50 14l-7 8','M30 16a12 12 0 1 0 .1 0zM30 4v7M30 46v7M6 28h8M46 28h8M13 11l5 5M47 11l-5 5','M6 36h8l12-18M30 36h6M40 20h14v18H40zM44 14v6M50 14v6M44 38v6M50 38v6','M12 22q18-18 36 0M19 31q11-11 22 0M30 41v3','M6 14h48M6 42h48M18 14v28M42 14v28M18 22a6 6 0 1 0 .1 0M42 22a6 6 0 1 0 .1 0','M30 6l20 8v14q-3 16-20 22Q13 44 10 28V14zM32 16l-9 14h8l-3 12 11-16h-8z','M34 4L16 32h12l-4 20 20-30H31z','M10 24a8 8 0 1 1 16 0l-3 8h-10zM34 24a8 8 0 1 1 16 0l-3 8H37zM14 38h8M38 38h8','M8 10h18v36H8zM34 10h18v36H34zM17 20v16M43 28a5 5 0 1 0 .1 0'];
@@ -703,6 +867,9 @@ const PHOTOS=[["00", "Lessons", "How a light works", "open(0)"], ["01", "Lessons
  (async()=>{db=window.claude&&await window.claude.use('db');if(!db)return;db.collection('reviews').onSnapshot(s=>{s.docs.forEach(d=>{votes[d.id]={...d.data()}});paint()},()=>{})})().catch(()=>{});
 })();
 
+/* new take-apart views join the right boxes */
+(()=>{const put=(near,keys)=>{const b=document.querySelector('[data-see="'+near+'"]');if(!b)return;let last=b.parentElement;keys.forEach(k=>{const r=last.cloneNode(false),n=b.cloneNode(false);n.dataset.see=k;n.textContent=SEE[k].t;n.onclick=()=>openSee(k);r.append(n);last.after(r);last=r})};
+ put('bulb',['elec','series']);put('oneway',['inter','mech','smart','timer','pull']);put('breaker',['gfci','ground'])})();
 /* other categories live on their own page, reached from the bottom of the menu */
 (()=>{const home=$('home'),take=[...home.querySelectorAll('h2')].find(h=>h.textContent==='Take it apart'),look=[...home.querySelectorAll('h2')].find(h=>h.textContent==='Look back'),sit=[...home.querySelectorAll('h2')].find(h=>h.textContent==='Every situation');
  const other=document.createElement('div');other.id='other';other.innerHTML='<div class="row"><button id="otherback">Back to lessons</button></div>';
@@ -914,5 +1081,291 @@ window.openHouse=()=>{$('house').style.display='block';document.body.style.overf
  /* unlock sound inside the tap */ load(who);say(0);
  if(built){start();return}const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/babylonjs@8.0.0/babylon.js';s.onload=()=>{B=BABYLON;build();sw.forEach(x=>{const f=x.press;x.press=(...a)=>{clack();return f.apply(x,a)}});start();window.__house={get cam(){return cam},go:(x,z,y)=>{cam.position.set(x,1.6,z);yaw=y},sw,lights}};s.onerror=()=>$('hsay').textContent='The 3D house could not load. Check your connection and try again.';document.head.append(s)};
 })();
+/* ---------- Fix it: watch the problem, pick what to do, see the result ---------- */
+const FIX=[
+['Keep flipping the switch really fast','The bulb is still worn out, and flipping fast only wears the switch too.','Poke a finger in the socket to check','Never put a finger or anything else in a socket. It can shock you.','Switch off, let it cool, tighten or swap the bulb','The bulb is snug and new, so the circuit is complete again. It lights.'],
+['Hit the lamp to make it stop','Hitting can break the glass, and the loose part is still loose.','Ignore it, it is probably fine','A loose connection can get hot. Flickering is a clue, so do not ignore it.','Switch off and try a new bulb','A good snug bulb stops the flicker. If it still flickers, get the lamp checked.'],
+['Take the switch apart while the power is on','Wires behind a switch can be live even when the light is off. Never open it.','Call 911','A faint glow is not an emergency. Save 911 for danger.','Try a different bulb, or ask an electrician','A bulb that ignores tiny leftover current goes fully dark.'],
+['Grab the bulb to unscrew it now','Ouch. An old style bulb gets hot enough to burn skin.','Cool it with a wet cloth','Cold water on hot glass can crack it, and water and electricity do not mix.','Switch off, wait, and use an L E D next time','It cools down on its own, and the L E D runs much cooler.'],
+['Pick up the glass with bare hands','Thin glass cuts easily.','Screw the broken base out right now','The inside wires can be live when the switch is on. Do not touch them.','Switch off and get a grown up with shoes on','The power is off, the glass is swept up, and nobody gets cut or shocked.'],
+['Vacuum up the pieces','A vacuum can blow the mercury dust all around the room.','Sweep it with bare hands','You would touch the glass and the powder inside.','Leave, open a window, and get a grown up','Fresh air clears the room, and a grown up cleans it up carefully.'],
+['Dig the base out with pliers, power on','That can give a very bad shock. Never.','Push a new bulb in on top','The old base is still stuck, and pieces can touch.','Turn off the breaker and leave it to a grown up','With the circuit dead, a grown up can safely take the base out.'],
+['Press the switch harder and harder','Forcing it can break the switch. The problem is still there.','Open the wall plate and poke around','Never. Those wires carry full house power.','Try a new bulb, then look at the breaker','You checked the easy things safely. If both are fine, an electrician takes over.'],
+['Flip it again to see the spark','Each spark can damage it more and start a fire.','Put tape over the switch','Tape hides it but the bad part is still inside, still powered.','Stop, turn off the breaker, call an electrician','No power reaches the switch, so it cannot spark while it waits to be replaced.'],
+['Cover it with a poster','Covering heat traps it. That makes fire more likely.','Spray it with water to cool it','Water and electricity together can shock you badly.','Turn off the breaker and get help','The current stops, so the heating stops. Someone finds the bad connection.'],
+['Turn up the radio so you cannot hear it','The buzz is a warning that something does not match or is loose.','Tighten the wires yourself','Leave wires to a grown up with the power off, or an electrician.','Use dimmable bulbs made for the dimmer','The dimmer and bulbs now work together, and the buzzing stops.'],
+['Flip both switches over and over','The wiring is still wrong, so it still only works sometimes.','Swap the wires while it is on','Never work on powered wires.','Have an electrician move the traveler wires','With the travelers on the right screws, either switch works every time.'],
+['Unplug everything in the house','That takes a long time and tells you nothing about the switch.','Take off the cover to follow the wire','You do not need to open anything to find out.','Flip it, look around, and label it','Now the label tells everyone what it does.'],
+['Wave at it in bright sunshine all day','Many motion lights are set to work only in the dark.','Climb on a wobbly chair to shake it','A fall can hurt more than a dark porch.','Check aim and settings, and wipe the lens','It can see the walkway again, and it comes on when you walk by at night.'],
+['Hang a towel over the light','A towel on a warm lamp is a fire risk.','Leave it on for the rest of time','That wastes power and wears out the lamp.','Turn down sensitivity or aim it away','It no longer watches the warm vent, so it rests until a person walks by.'],
+['Paint over the little sensor','Then it thinks it is always night, and never turns off.','Break the lamp','Now you have glass on the ground and still a bad sensor.','Clean the sensor, or replace it','The sensor can see daylight again, so the lamp switches off in the morning.'],
+['Add a brighter bulb','More light shines back on the sensor, so it blinks even more.','Tape over the whole lamp','That traps heat and blocks the light you wanted.','Shade the sensor or move the lamp','The sensor only sees the sky now, so the light stays on all night.'],
+['Buy a new switch right away','The switch may be fine. Check the simple things first.','Open the switch to look for the Wi Fi','Opening it is not safe, and there is nothing for you to see.','Use the wall button, check router and breaker','The wall button works right away, and the app returns when Wi Fi does.'],
+['Decide the house is haunted','Something told it to turn on. Look for the real cause.','Tear the smart switch out of the wall','Never pull on wiring.','Check the app schedules and who has access','You found a forgotten schedule and removed it. The light stays off.'],
+['Run an extension cord and keep going','That can move the overload to another circuit.','Reset it over and over','If something is wrong, each reset sends power into the fault again.','Unplug what you added, a grown up resets once','With less load on the circuit, the breaker holds and the room lights up.'],
+['Tape the breaker so it cannot trip','That removes the protection and can start a fire. Never.','Put in a bigger breaker','The wires would overheat before it trips. Very dangerous.','Stop resetting and call an electrician','The circuit stays off and safe until the fault is found.'],
+['Press reset as hard as you can','The outlet is refusing for a reason.','Use it anyway with a butter knife','Never put metal in an outlet.','Leave it off and have it checked','An electrician finds the leak or replaces the worn outlet.'],
+['Replace every bulb in the house','The bulbs are not the cause. The motor is taking a big gulp.','Unplug the fridge for good','The food spoils, and a small dip is often normal.','Watch it, and call if the dips are big or often','A short blink is normal. Big dips get checked before they become trouble.'],
+['Wait a few months and see','If the main connection is loose, it can get worse fast.','Climb up to check the power line','Power lines can kill. Never go near them.','Call the power company or an electrician soon','Someone with the right tools tightens the connection, and the lights calm down.'],
+['Enjoy the extra bright lights','Too much voltage can burn out appliances and start fires.','Unplug things with wet hands','Wet hands make a shock much worse.','Grown up turns off the main if safe, and calls','The house is off, so the extra voltage cannot reach anything.'],
+['Light candles all around','Candles can tip and start a fire.','Go look at the downed wire','A fallen line can be live. Stay away.','Use a flashlight and check on neighbors','You can see safely, and you know whether it is just your house.'],
+['Take a bath to wait it out','A surge can travel through wires and pipes.','Unplug things during a close strike','Do not touch cords while lightning is close.','Unplug electronics before the storm arrives','Unplugged things are safe from the surge.'],
+['Spray air freshener','That hides the smell while the plastic keeps heating.','Wait until you see smoke','By then there may already be a fire.','Turn off the breaker if safe, get an electrician','The heating stops before it becomes a fire.'],
+['Throw a bucket of water on it','Water carries electricity and can spread the danger.','Hide in a closet','Firefighters may not find you, and smoke fills small rooms.','Get everyone out and call 911','Everyone is outside and help is coming.'],
+['Wipe it up while you stand in it','You could become part of the circuit.','Unplug it with wet hands','Wet hands make shock much worse.','Stay back, breaker off only if dry and safe','Nobody touches the water while the power can reach it.'],
+['Grab them and pull','Then the current can flow into you too.','Wait and watch quietly','They need help right now.','Cut the power if safe, and call 911','The current stops, and help is on the way.'],
+['Move it with a long stick','Sticks can carry electricity, and the line can jump.','Walk over to see if it is live','You cannot tell by looking. It can be live and silent.','Stay far away, warn others, call 911','Everyone stays back until the power company makes it safe.'],
+['Add a second rug on top','Even more heat is trapped.','Stomp the cord flat','Stepping on it breaks the wires inside.','Move the cord where it can breathe','The cord stays cool, and you can see it if it gets damaged.'],
+['Wrap it in paper tape and keep using it','Paper tape is not insulation. The bare metal can still shock or burn.','Pull it out by the damaged part','Your hand could touch the bare wire.','Unplug at the plug only if safe, stop using it','The damaged cord is out of use, so no pet or person can get hurt by it.']];
+const FIXSCENE=['lampDead','lampFlick','lampGlow','lampHot','glass','spiral','stuckBase','swDead','swSpark','swHot','swBuzz','twoWay','mystery','motionDark','motionOn','yardDay','yardBlink','offline','selfOn','halfDark','trips','gfci','fridge','houseFlick','houseBright','houseDark','storm','smell','fire','water','shock','line','rug','chewed'];
+(()=>{
+const home=$('other'),grid=$('cats');
+const box=document.createElement('div');box.id='fix';box.style.display='none';
+box.innerHTML=`<style>#fixcv{width:100%;display:block;background:#fdfaf0;border:2px solid #2b2b2b;border-radius:14px}#fixlist button{display:block;width:100%;text-align:left;margin:6px 0}#fixopts button{display:block;width:100%;margin:8px 0;text-align:left}#fixopts button.no{border-color:#d42a20;color:#d42a20}#fixopts button.yes{border-color:#17803d;color:#17803d;background:#eafaea}#fixsay{min-height:5em}</style>
+<div class="row"><button id="fixback">Back</button><button id="fixvoice">Voice on</button></div>
+<div id="fixpick"><h2>Fix it</h2><p>Something is wrong. Watch it, then pick what you would do.</p><p id="fixscore"></p><div id="fixlist"></div></div>
+<div id="fixplay" style="display:none"><h2 id="fixtitle"></h2><canvas id="fixcv" width="720" height="560"></canvas><p id="fixsay"></p><div id="fixopts"></div><div class="row"><button id="fixagain">Watch again</button><button id="fixlistbtn">All problems</button><button class="pri" id="fixnext">Next problem</button></div></div>`;
+$('home').after(box);
+let done={};try{done=JSON.parse(localStorage.getItem('fixed')||'{}')}catch(e){}
+let n=0,st='bad',t0=0,raf=0,vo=true,order=[0,1,2];
+const go=document.createElement('button');go.id='gofix';go.innerHTML='<svg viewBox="0 0 72 58" fill="none" stroke="#2b2b2b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M46 8a13 13 0 0 0-12 18L12 46l7 7 22-22a13 13 0 0 0 18-13l-9 8-9-2-2-9z"/></svg><b>Fix it game</b><small>'+FIX.length+' problems to solve</small>';
+const h=document.createElement('h2');h.textContent='Play';grid.prepend(h,go);
+const speak=k=>{hush();if(vo)play(k,()=>{},()=>{})};
+function list(){stop();hush();$('fixpick').style.display='';$('fixplay').style.display='none';const L=$('fixlist');L.textContent='';let cat='';
+ SCEN.forEach((x,i)=>{if(x[0]!==cat){cat=x[0];const h=document.createElement('h3');h.textContent=cat;L.append(h)}const b=document.createElement('button');b.textContent=x[3]+(done[i]?'  (fixed)':'');b.onclick=()=>openP(i);L.append(b)});
+ $('fixscore').textContent='Fixed so far: '+Object.keys(done).length+' of '+FIX.length;scrollTo(0,0)}
+function stop(){cancelAnimationFrame(raf)}
+function setState(s){st=s;t0=performance.now()}
+function opts(){const O=$('fixopts');O.textContent='';order.forEach(k=>{const b=document.createElement('button');b.textContent=FIX[n][k*2];b.dataset.k=k;b.onclick=()=>choose(k,b);O.append(b)})}
+function openP(i){n=i;const x=SCEN[i];$('fixpick').style.display='none';$('fixplay').style.display='';$('fixtitle').textContent=x[3];
+ order=[0,1,2].sort(()=>Math.random()-.5);opts();intro();scrollTo(0,0);stop();const loop=t=>{draw((t-t0)/1000);raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop)}
+function intro(){const x=SCEN[n];setState('bad');$('fixsay').textContent=x[4]+' What would you do?';speak('f-'+n+'-p')}
+function choose(k,b){const F=FIX[n];b.className=k===2?'yes':'no';$('fixsay').textContent=(k===2?'Yes. ':'Not that one. ')+F[k*2+1];
+ if(k===2){setState('good');sfx('win');done[n]=1;try{localStorage.setItem('fixed',JSON.stringify(done))}catch(e){}}else{setState('wrong');sfx('trip')}speak('f-'+n+'-'+k)}
+go.onclick=()=>{$('home').style.display='none';box.style.display='';load(who);list()};
+$('fixback').onclick=()=>{if($('fixplay').style.display===''){list();return}stop();hush();box.style.display='none';$('home').style.display=''};
+$('fixlistbtn').onclick=list;$('fixagain').onclick=()=>{opts();intro()};$('fixnext').onclick=()=>openP((n+1)%FIX.length);
+$('fixvoice').onclick=()=>{vo=!vo;$('fixvoice').textContent=vo?'Voice on':'Voice off';if(!vo)hush()};
+window.openFix=i=>{go.onclick();openP(i)};
+
+/* ---- drawing: every line draws itself, with a little wobble ---- */
+const cv=$('fixcv'),g=cv.getContext('2d'),INK='#2b2b2b',RED='#e0342b',BLUE='#2a6fd6',GREEN='#17803d',YEL='#ffd84a';
+let T=0,ord=0;
+const rnd=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)-.5};
+const prog=()=>Math.max(0,Math.min(1,(T-ord++*.05)/.35));
+function path(pts,o={}){const p=st==='bad'||o.draw?prog():1;if(p<=0)return;const id=ord+pts.length;g.save();g.strokeStyle=o.c||INK;g.lineWidth=o.w||2.4;g.lineCap=g.lineJoin='round';
+ const q=[];for(let i=0;i<pts.length-1;i++){const[a,b]=pts[i],[c,d]=pts[i+1],m=Math.max(1,Math.round(Math.hypot(c-a,d-b)/22));for(let j=0;j<m;j++){const f=j/m;q.push([a+(c-a)*f+rnd(id,i*9+j)*1.8,b+(d-b)*f+rnd(i*9+j,id)*1.8])}}q.push(pts[pts.length-1]);
+ const k=Math.max(2,Math.ceil(q.length*p));if(o.f&&p>=1){g.beginPath();q.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.fillStyle=o.f;g.fill()}
+ g.beginPath();q.slice(0,k).forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();g.restore()}
+const line=(a,b,c,d,o)=>path([[a,b],[c,d]],o);
+const rect=(x,y,w,h,o)=>path([[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]],o);
+const circ=(x,y,r,o={})=>{const p=[],m=Math.max(10,r|0);for(let i=0;i<=m;i++){const a=i/m*6.29-1.5;p.push([x+Math.cos(a)*r,y+Math.sin(a)*(o.ry!=null?o.ry:r)])}path(p,o)};
+function txt(s,x,y,size=17,c=INK,al='center'){g.save();g.font=`${size}px 'Patrick Hand',cursive`;g.fillStyle=c;g.textAlign=al;g.fillText(s,x,y);g.restore()}
+const blink=r=>Math.sin(T*r)>0;
+const flick=()=>rnd(Math.floor(T*11),7)>-.12;
+function rays(x,y,r,c='#e0a800'){for(let i=0;i<9;i++){const a=i/9*6.28+T*.15;line(x+Math.cos(a)*r,y+Math.sin(a)*r,x+Math.cos(a)*(r+12),y+Math.sin(a)*(r+12),{c})}}
+function bulb(x,y,lit,o={}){circ(x,y,26,{f:lit===2?'#fff2b0':lit?YEL:lit===.5?'#e8eedc':'#fdfaf0'});path([[x-12,y+23],[x-11,y+40],[x+11,y+40],[x+12,y+23]],{f:'#cfcfcf'});line(x-11,y+31,x+11,y+31);if(!o.plain)path([[x-7,y+22],[x-9,y],[x-3,y+7],[x+3,y-1],[x+9,y+7],[x+7,y+22]],{w:1.6});if(lit===1||lit===2)rays(x,y,lit===2?38:33)}
+function lamp(x,y,lit,o){path([[x-45,y+52],[x-28,y-42],[x+28,y-42],[x+45,y+52]],{f:lit===1||lit===2?'#fff7d2':null});bulb(x,y,lit,o);line(x,y+40,x,y+112);path([[x-30,y+118],[x-24,y+108],[x+24,y+108],[x+30,y+118],[x-30,y+118]])}
+function wallsw(x,y,on){rect(x-24,y-36,48,72,{f:'#fff'});rect(x-9,y-17,18,34,{f:'#e8e4d8'});line(x,y+(on?0:0),x,y+(on?-13:13),{w:6});circ(x,y-27,2);circ(x,y+27,2)}
+function person(x,y,s=1,o={}){const c=o.c||INK;circ(x,y-62*s,11*s,{c,f:'#fdfaf0'});line(x,y-51*s,x,y-20*s,{c});path([[x-11*s,y],[x,y-20*s],[x+11*s,y]],{c});const arm=o.arm||[[-17,-30],[17,-30]];path([[x+arm[0][0]*s,y+arm[0][1]*s],[x,y-43*s],[x+arm[1][0]*s,y+arm[1][1]*s]],{c})}
+function zig(x,y,s=1,c=RED){path([[x,y-16*s],[x-7*s,y+1*s],[x+2*s,y],[x-4*s,y+17*s]],{c,w:3})}
+function sparks(x,y){if(blink(17)){zig(x-20,y-6);zig(x+18,y+4,.8);zig(x,y-28,.7,'#e0a800')}}
+function heat(x,y){for(let i=-1;i<=1;i++){const p=[];for(let j=0;j<6;j++)p.push([x+i*17+Math.sin(j*1.7+T*5+i)*5,y-j*8]);path(p,{c:RED,w:2})}}
+function smoke(x,y,n=4){for(let i=0;i<n;i++){const f=(T*.35+i/n)%1;circ(x+Math.sin(f*7+i)*12,y-f*95,6+f*13,{c:'#777',w:1.7})}}
+function cross(x,y,r=16,c=RED){line(x-r,y-r,x+r,y+r,{c,w:5,draw:1});line(x+r,y-r,x-r,y+r,{c,w:5,draw:1})}
+function tick(x,y){path([[x-18,y],[x-6,y+14],[x+22,y-18]],{c:GREEN,w:6,draw:1})}
+function panel(x,y,state){rect(x-36,y-50,72,100,{f:'#e6e6e6'});for(let i=0;i<4;i++){const yy=y-36+i*22,off=state==='off'?i===1:state==='trip'&&i===1,mid=state==='trip'&&i===1;rect(x-24,yy,48,14,{f:'#fff'});rect(mid?x-7:off?x-22:x+4,yy+2,18,10,{f:off?RED:'#555'})}}
+function outlet(x,y){rect(x-25,y-34,50,68,{f:'#fff'});for(const dy of[-16,16]){line(x-8,y+dy-7,x-8,y+dy+3,{w:3});line(x+8,y+dy-7,x+8,y+dy+3,{w:3});circ(x,y+dy+9,3)}}
+function gfci(x,y,ok){outlet(x,y);rect(x-10,y-5,20,5,{f:'#333'});rect(x-10,y+1,20,5,{f:ok?'#333':RED})}
+function house(x,y,w,windows){path([[x,y],[x+w/2,y-56],[x+w,y]]);rect(x+10,y-4,w-20,96);windows.forEach((l,i)=>{const wx=x+24+i*((w-48-30)/Math.max(1,windows.length-1));rect(wx,y+18,30,30,{f:l===2?'#fff':l?YEL:'#55586a'});line(wx+15,y+18,wx+15,y+48);if(l===2)rays(wx+15,y+33,24)})}
+function night(a=.16){g.fillStyle=`rgba(30,40,90,${a})`;g.fillRect(0,0,360,280)}
+function moon(x,y){circ(x,y,16,{f:'#fff3b0'});circ(x+8,y-5,13,{c:'#b9bdd0',w:1.5,f:'#d6dae8'})}
+function sun(x,y){circ(x,y,18,{f:YEL});rays(x,y,24)}
+function motionLight(x,y,lit){rect(x-15,y-14,30,20,{f:'#ddd'});circ(x,y+15,9,{f:'#fff'});path([[x-22,y+2],[x-38,y+18],[x-24,y+28],[x-10,y+10]],{f:lit?YEL:'#eee'});path([[x+22,y+2],[x+38,y+18],[x+24,y+28],[x+10,y+10]],{f:lit?YEL:'#eee'});if(lit){g.save();g.fillStyle='rgba(255,216,74,.25)';g.beginPath();g.moveTo(x,y+18);g.lineTo(x-90,250);g.lineTo(x+90,250);g.fill();g.restore()}}
+function post(x,y,lit){line(x,y,x,250,{w:4});path([[x-22,y],[x-14,y-22],[x+14,y-22],[x+22,y],[x-22,y]],{f:lit?YEL:'#eee'});circ(x,y-28,5,{f:'#7a4'});if(lit)rays(x,y-9,28)}
+function phone(x,y,label,c){rect(x-34,y-58,68,116,{f:'#fff'});line(x-10,y+48,x+10,y+48);txt(label,x,y-12,16,c);for(let i=1;i<=3;i++)path([[x-i*8,y+20-i*5],[x,y+16-i*7],[x+i*8,y+20-i*5]],{c,w:2});circ(x,y+22,2,{c,f:c})}
+function breakerOff(){panel(315,90,'off');txt('breaker OFF',315,158,15,GREEN)}
+
+/* each scene gets the state: bad (what you see), good (fixed), wrong (what that choice leads to) */
+const SC={
+ lampDead(s){lamp(120,110,s==='good'?1:0);wallsw(260,130,true);if(s==='bad')txt('switch is on, no light',180,30,19,RED);if(s==='wrong'){sparks(260,130);person(310,240,1,{arm:[[-40,-52],[14,-24]]})}},
+ lampFlick(s){lamp(160,110,s==='good'?1:(flick()?1:0));if(s==='wrong'){heat(160,70);zig(225,120,1.2)}},
+ lampGlow(s){night(.18);lamp(130,110,s==='good'?0:.5,{plain:1});wallsw(270,130,false);txt(s==='good'?'off means off':'switch is off... still glowing',180,30,19,s==='good'?GREEN:RED);if(s==='wrong')sparks(270,135)},
+ lampHot(s){lamp(140,110,s==='good'?0:1);if(s!=='good'){heat(140,66)}person(285,245,1.1,{arm:s==='good'?[[-18,-30],[18,-30]]:[[-70,-95],[14,-24]]});if(s==='wrong'){sparks(212,142);txt('ouch!',250,70,26,RED)}if(s==='good')txt('cool L E D',140,30,19,GREEN)},
+ glass(s){line(20,235,340,235);const P=[[90,222],[118,230],[143,214],[170,228],[196,220],[220,231]];if(s!=='good'){P.forEach(([x,y],i)=>path([[x,y],[x+14,y-11],[x+18,y+4],[x,y]],{f:'#e9f4ff'}));rect(146,190,26,20,{f:'#bbb'})}else{rect(250,190,50,45);txt('glass bin',275,180,15)}person(s==='good'?120:300,234,1.4,{arm:s==='wrong'?[[-80,-22],[14,-24]]:[[-17,-30],[30,-28]]});if(s==='wrong'){zig(216,205,1.2);txt('cut!',230,170,24,RED)}if(s==='good'){line(160,232,215,150,{w:4});path([[143,235],[175,235],[168,218],[150,218],[143,235]]);breakerOff()}},
+ spiral(s){rect(230,40,90,90,{f:s==='good'?'#dff1ff':'#fdfaf0'});line(275,40,275,130);if(s==='good'){line(230,40,205,55);line(205,55,205,145);line(205,145,230,130);for(let i=0;i<3;i++){const x=200-((T*60+i*45)%150);path([[x+40,70+i*22],[x+18,66+i*22],[x,72+i*22]],{c:BLUE})}txt('fresh air',150,40,19,GREEN)}
+  line(20,235,340,235);const p=[];for(let i=0;i<40;i++)p.push([80+i*2.4+Math.sin(i)*10,215+Math.cos(i*.9)*9]);if(s!=='good')path(p,{c:'#556'});const spread=s==='wrong'?26:s==='bad'?9:0;for(let i=0;i<spread;i++){const f=(T*.3+i*.137)%1;circ(60+rnd(i,3)*60+i*(s==='wrong'?9:6),225-f*(s==='wrong'?150:40),2,{c:'#8a4fbf',f:'#8a4fbf'})}if(s==='wrong'){rect(260,190,55,32,{f:'#ccc'});line(260,200,215,215,{w:5});txt('dust flies everywhere',150,40,19,RED)}},
+ stuckBase(s){rect(130,30,80,34,{f:'#ddd'});rect(150,64,40,30,{f:'#bbb'});for(let i=0;i<3;i++)line(150,70+i*9,190,73+i*9);if(s==='good'){txt('power off, grown up takes it out',180,135,18,GREEN);breakerOff();person(80,250,1.3,{arm:[[40,-70],[14,-24]]})}else{path([[150,94],[157,108],[164,97],[174,112],[190,94]]);if(s==='wrong'){person(250,250,1.3,{arm:[[-55,-112],[14,-24]]});sparks(172,105)}else txt('glass gone, base stuck',180,150,19,RED)}},
+ swDead(s){lamp(100,110,s==='good'?1:0);wallsw(230,130,true);panel(310,90,s==='good'?'on':'trip');if(s==='bad')txt('nothing happens',180,30,19,RED);if(s==='wrong'){sparks(230,130);person(235,255,.9,{arm:[[-5,-95],[14,-24]]})}},
+ swSpark(s){wallsw(150,130,s!=='good');if(s!=='good')sparks(150,128);if(s==='wrong'){smoke(150,100);sparks(176,150)}if(s==='good'){breakerOff();txt('dead and safe until replaced',160,30,18,GREEN)}},
+ swHot(s){wallsw(150,140,s!=='good');if(s!=='good')heat(150,102);if(s==='wrong'){rect(105,75,90,120,{f:'#ffd0b0'});txt('POSTER',150,135,20);smoke(150,75)}if(s==='good'){breakerOff();txt('cooling down',150,50,19,GREEN)}},
+ swBuzz(s){lamp(110,110,1);circ(250,130,34,{f:'#fff'});const a=-2+Math.sin(T*.8);line(250,130,250+Math.cos(a)*30,130+Math.sin(a)*30,{w:5});txt('dimmer',250,190,17);if(s!=='good'){const w=s==='wrong'?26:17;txt('bzzz',250+Math.sin(T*40)*3,70,w,RED);txt('bzz',300+Math.cos(T*37)*3,105,w,RED);if(s==='wrong'){rect(30,215,70,36,{f:'#ddd'});txt('music',65,238,15);txt('still buzzing!',190,35,20,RED)}}else txt('dimmable bulb: quiet',180,35,19,GREEN)},
+ twoWay(s){const a=blink(1.6),b=blink(.9);lamp(180,100,s==='good'?(a!==b?1:0):(a&&!b?1:0));wallsw(55,150,a);wallsw(305,150,b);line(80,135,280,135,{c:s==='good'?GREEN:RED});line(80,165,280,165,{c:s==='good'?GREEN:BLUE});txt(s==='good'?'either switch works':'works only sometimes',180,30,19,s==='good'?GREEN:RED);if(s==='wrong')sparks(305,150)},
+ mystery(s){const on=blink(1.2);wallsw(70,150,on);if(s!=='good'){txt('?',150,110,60,RED);for(const[x,y,w]of[[210,70,'fan?'],[280,140,'outlet?'],[220,215,'porch?']]){circ(x,y,28);txt(w,x,y+5)}}else{lamp(250,90,on?1:0);rect(32,192,76,26,{f:YEL});txt('PORCH',70,211,18);line(95,130,215,100,{c:GREEN})}if(s==='wrong')txt('still no idea',180,30,20,RED)},
+ motionDark(s){night(s==='good'?.2:.3);moon(40,40);const x=s==='good'?150+Math.sin(T)*70:180+Math.sin(T*1.3)*100;motionLight(180,50,s==='good');line(20,250,340,250);person(x,250,1.2);if(s==='bad')txt('walking... still dark',180,30,19,RED);if(s==='wrong'){line(285,250,300,200);line(300,200,320,250);person(300,198,.9);txt('wobble!',300,110,22,RED)}},
+ motionOn(s){night(.22);moon(40,40);motionLight(180,50,s!=='good');rect(40,180,60,40,{f:'#ccc'});for(let i=0;i<4;i++)line(48+i*14,188,48+i*14,212);if(s!=='wrong')heat(70,175);txt('warm vent',70,240,15);if(s==='bad')line(175,70,80,180,{c:RED,w:1.6});if(s==='good'){line(188,70,290,200,{c:GREEN,w:1.6});person(295,250,1);txt('now it watches the path',210,30,18,GREEN)}if(s==='wrong'){rect(145,60,70,55,{f:'#cde'});smoke(180,60)}},
+ yardDay(s){sun(50,50);post(190,120,s!=='good');line(20,250,340,250);if(s==='bad'){path([[178,94],[186,88],[198,91],[202,97]],{c:'#7a5a30',w:6});txt('dirt on the sensor',270,90,16,RED)}if(s==='wrong'){rect(180,86,20,12,{f:'#333'});txt('now it thinks it is night',180,30,18,RED)}if(s==='good')txt('off in daylight',190,40,19,GREEN)},
+ yardBlink(s){night(.28);moon(40,40);const lit=s==='good'?true:blink(s==='wrong'?14:5);post(190,120,lit);line(20,250,340,250);if(s==='good'){path([[173,80],[190,68],[207,80]],{w:5,c:GREEN});txt('shaded sensor',270,90,16,GREEN)}else if(lit)path([[215,105],[232,80],[198,90]],{c:RED});if(s==='wrong')txt('even more blinking',190,30,19,RED)},
+ offline(s){phone(90,130,s==='good'?'online':'offline',s==='good'?GREEN:RED);lamp(250,110,s==='good'?1:0);rect(150,215,66,24,{f:'#333'});line(160,215,152,190);line(206,215,214,190);if(s==='good')for(let i=1;i<4;i++)circ(183,200,i*13+((T*20)%13),{c:BLUE,w:1.5,ry:i*7});else cross(183,175,9);if(s==='wrong'){txt('new switch, same problem',180,30,19,RED)}},
+ selfOn(s){night(.2);const lit=s!=='good'&&blink(1.4);lamp(240,110,lit?1:0);if(s==='good'){phone(85,130,'7 PM off',GREEN);tick(85,215)}else{circ(85,110,32,{f:'#fff'});line(85,110,85,88);line(85,110,102,118);txt('a schedule?',85,170);if(lit)txt('click!',180,70,22,RED)}if(s==='wrong'){txt('boo?',180,35,30,'#8a4fbf');sparks(150,200)}},
+ halfDark(s){house(60,100,240,s==='good'?[1,1,1,1]:[1,1,0,0]);if(s!=='good'){night(0);rect(30,220,40,30);line(70,235,140,200,{c:RED})}txt(s==='good'?'whole room back':'half the room is dark',180,30,19,s==='good'?GREEN:RED);if(s==='wrong'){path([[40,230],[110,260],[220,240],[300,262]],{c:'#c56a00',w:4});sparks(300,250)}},
+ trips(s){panel(120,130,s==='good'?'off':blink(s==='wrong'?9:2)?'trip':'on');if(s==='good'){person(260,240,1.3,{arm:[[-30,-55],[14,-24]]});txt('leave it off, call',210,40,20,GREEN)}else{lamp(270,110,blink(s==='wrong'?9:2)?0:1);if(s==='wrong'){rect(96,108,48,14,{f:'#d9c48a'});smoke(120,80);sparks(120,115)}}},
+ gfci(s){gfci(160,130,s==='good');if(s==='good'){txt('checked and replaced',180,40,20,GREEN);tick(240,135)}else{txt('click... pops right out',180,40,19,RED);if(s==='wrong'){line(236,95,171,120,{w:5,c:'#888'});sparks(170,120);txt('metal in an outlet: NO',180,230,20,RED)}}},
+ fridge(s){rect(230,80,80,160,{f:'#eef'});line(230,140,310,140);line(242,100,242,125);const run=(T%3)<.8;lamp(110,110,s==='wrong'?1:run?.5:1);if(run&&s!=='wrong'){txt('motor starts',270,60,17,BLUE);zig(215,190,1,'#e0a800')}if(s==='good')txt('small dip: normal. big dip: call',180,30,17,GREEN);if(s==='wrong'){rect(238,200,64,30,{f:'#cbd99a'});txt('spoiled',270,221,16,RED);smoke(270,200,3)}},
+ houseFlick(s){line(30,30,30,260,{w:5});line(15,45,45,45);path([[30,45],[90,80],[130,75]]);if(s!=='good'&&blink(13))zig(130,75,1);const l=s==='good'?1:flick()?1:0;house(120,100,210,[l,l,l]);if(s==='good'){person(75,250,1.1,{arm:[[-14,-30],[30,-70]]});txt('connection fixed',210,30,19,GREEN)}if(s==='wrong'){sparks(110,80);smoke(135,75,3);txt('getting worse',210,30,19,RED)}},
+ houseBright(s){house(60,100,240,s==='good'?[0,0,0]:[2,2,2]);if(s==='good'){breakerOff();txt('main off',170,230,20,GREEN)}else{txt('far too bright!',180,30,21,RED);if(s==='wrong'){sparks(180,160);smoke(180,60)}}},
+ houseDark(s){night(.45);house(80,110,200,[0,0,0]);if(s==='good'){g.save();g.fillStyle='rgba(255,230,120,.35)';g.beginPath();g.moveTo(52,208);g.lineTo(200,140+Math.sin(T*2)*20);g.lineTo(200,235+Math.sin(T*2)*20);g.fill();g.restore();person(36,250,1.1,{arm:[[-14,-30],[20,-40]]});txt('flashlight',80,30,20,GREEN)}else{if(s==='wrong'){for(const x of[40,320]){rect(x-5,215,10,30,{f:'#fff'});path([[x-6,212],[x,196+Math.sin(T*15+x)*4],[x+6,212],[x-6,212]],{f:'#ff9a2a'})}smoke(320,195);txt('candles can tip',180,30,20,RED)}else txt('power is out',180,30,20,RED)}},
+ storm(s){night(.3);for(const[x,y]of[[80,45],[118,36],[154,47]])circ(x,y,25,{f:'#c8ccd8'});if((T%2.4)<.25){zig(130,100,2.6,'#e0a800')}house(150,120,180,[0,0]);if(s==='good'){rect(60,200,60,40,{f:'#333'});path([[120,220],[135,235],[140,255]]);rect(140,250,9,12,{f:'#fff'});outlet(180,238);txt('unplugged early',250,40,19,GREEN)}else{outlet(180,238);path([[120,220],[170,222]]);rect(60,200,60,40,{f:'#333'});if((T%2.4)<.35){sparks(120,215);path([[150,90],[180,205],[178,230]],{c:'#e0a800',w:3})}if(s==='wrong')txt('surge!',260,40,26,RED)}},
+ smell(s){outlet(160,150);path([[137,190],[155,184],[175,194],[186,183]],{c:'#7a5a30',w:4});if(s!=='good'){heat(160,110);person(290,250,1.1);txt('sniff... burning?',250,80,18,RED)}if(s==='wrong'){smoke(160,120,6);rect(235,190,20,40,{f:'#cde'});for(let i=0;i<6;i++)circ(225-i*8,190+rnd(i,9)*30,2,{c:BLUE})}if(s==='good'){breakerOff();txt('cool and waiting for help',160,45,18,GREEN)}},
+ fire(s){house(30,100,200,[1,0]);const F=(x,y,k)=>path([[x-20*k,y],[x-10*k,y-30*k+Math.sin(T*9+x)*5],[x,y-12*k],[x+8*k,y-45*k+Math.cos(T*11+x)*6],[x+20*k,y],[x-20*k,y]],{c:RED,f:'#ffb02a'});F(180,190,s==='wrong'?1.8:1);smoke(150,60,s==='wrong'?7:4);if(s==='good'){person(285,250,1.1);person(320,250,.8);txt('out + 911',300,110,22,GREEN)}if(s==='wrong'){person(290,250,1.1,{arm:[[-30,-55],[-18,-30]]});for(let i=0;i<7;i++)circ(260-i*11,195+i*i*.8,3,{c:BLUE,f:BLUE});txt('never water',270,60,21,RED)}},
+ water(s){wallsw(285,120,true);line(20,240,340,240);circ(225,240,95,{c:BLUE,f:'#cfe6ff',ry:14});for(let i=0;i<3;i++){const f=(T*.9+i/3)%1;circ(255,110+f*125,3,{c:BLUE,f:BLUE})}if(s==='good'){person(60,240,1.4);line(105,160,105,240,{c:RED,w:5});txt('stay back',110,150,20,GREEN);panel(40,80,'off')}else if(s==='wrong'){person(215,236,1.4,{arm:[[-17,-30],[45,-70]]});sparks(215,230);zig(265,125,1.3);txt('shock!',130,70,26,RED)}else{person(60,240,1.4);txt('water by a switch',160,35,20,RED)}},
+ shock(s){rect(250,190,36,50,{f:'#ddd'});const j=s==='good'?0:Math.sin(T*45)*3;person(225+j,240,1.4,{arm:[[-20,-40],[34,-40]]});if(s!=='good'){sparks(262,185)}if(s==='wrong'){person(160+j,240,1.4,{arm:[[-17,-30],[55,-55]]});zig(195,165,1.2);zig(150,200);txt('now two people',180,40,21,RED)}else if(s==='good'){panel(60,90,'off');person(95,240,1.2,{arm:[[-30,-95],[14,-24]]});phone(330,90,'911',GREEN)}else{person(70,240,1.2);txt('they cannot let go',180,40,21,RED)}},
+ line(s){for(const x of[40,320]){line(x,60,x,250,{w:5});line(x-18,75,x+18,75)}path([[40,75],[110,160],[150,245]],{w:3});if(blink(10))sparks(152,242);line(10,250,350,250);if(s==='good'){person(272,250,1.1,{arm:[[-30,-55],[20,-55]]});person(302,250,.8);txt('far away, call 911',240,40,19,GREEN);line(232,200,232,250,{c:GREEN,w:4})}else if(s==='wrong'){person(195,250,1.2,{arm:[[-40,-12],[14,-24]]});line(148,238,158,238,{c:'#7a5a30',w:5});path([[152,243],[168,222],[180,214]],{c:'#e0a800',w:4});txt('it can jump!',240,40,22,RED)}else{person(270,250,1.1);txt('quiet does not mean safe',210,40,18,RED)}},
+ rug(s){line(20,215,340,215);outlet(320,170);if(s==='good'){path([[313,175],[300,110],[60,110],[45,190]],{w:3});txt('along the wall, in plain sight',180,90,18,GREEN);rect(80,215,200,14,{f:'#d8a0a0'})}else{path([[313,190],[290,214],[70,214],[45,190]],{w:3});const h=s==='wrong'?30:14;rect(80,215-h,200,h,{f:'#d8a0a0'});heat(180,205-h);if(s==='wrong'){smoke(180,190-h);txt('hotter and hotter',180,40,21,RED)}else person(180,215-h,1)}lamp(45,100,1)},
+ chewed(s){outlet(320,150);const unp=s==='good';path(unp?[[60,215],[120,225],[180,215],[240,228],[275,226]]:[[60,215],[120,225],[180,190],[240,215],[313,168]],{w:5});if(unp){rect(275,218,16,16,{f:'#fff'});line(291,222,300,222);line(291,230,300,230);txt('unplugged and set aside',180,50,20,GREEN)}else{path([[170,192],[176,184],[180,196],[186,182],[191,194]],{c:'#c56a00',w:3});if(blink(8))zig(182,175,.9)}circ(90,180,24,{f:'#e7c9a0'});path([[72,164],[66,142],[86,158]]);path([[106,164],[114,142],[94,158]]);circ(83,176,2,{f:INK});circ(98,176,2,{f:INK});path([[84,189],[91,193],[98,189]]);txt('who, me?',90,128,16);if(s==='wrong'){rect(160,180,40,20,{f:'#f2ead0'});smoke(182,175);sparks(182,188)}}
+};
+function draw(t){T=t;ord=0;g.setTransform(2,0,0,2,0,0);g.fillStyle='#fdfaf0';g.fillRect(0,0,360,280);
+ g.save();if(st==='wrong'&&t<.7)g.translate(Math.sin(t*60)*5*(1-t/.7),0);
+ if(st!=='bad')T=t+.0;SC[FIXSCENE[n]](st);g.restore();T=t;
+ if(t>.5&&st!=='bad'){ord=0;const keep=T;T=t-.5;if(st==='good')tick(334,252);else cross(332,250,14);T=keep}
+ if(st==='wrong'){g.strokeStyle=RED;g.lineWidth=4;g.strokeRect(3,3,354,274)}if(st==='good'){g.strokeStyle=GREEN;g.lineWidth=4;g.strokeRect(3,3,354,274)}}
+window.__fix={draw:(i,s,t)=>{n=i;st=s;draw(t)}};
+})();
+
+/* ---------- the big whiteboard: every circuit on one board, plus wire-it-yourself ---------- */
+const BOARD=(()=>{
+const P=(id,x,y)=>({type:'power',id,x,y}),SW=(id,x,y)=>({type:'sw',id,x,y}),LAMP=(id,x,y)=>({type:'lamp',id,x,y}),TW=(id,x,y,flip)=>({type:'two',id,x,y,flip}),INT=(id,x,y)=>({type:'inter',id,x,y}),DIM=(id,x,y)=>({type:'dim',id,x,y}),MO=(id,x,y)=>({type:'motion',id,x,y}),DK=(id,x,y)=>({type:'dark',id,x,y}),BR=(id,x,y)=>({type:'brk',id,x,y}),RL=(id,x,y)=>({type:'relay',id,x,y});
+const W=(...a)=>a.map(s=>s.split(' '));
+return[
+{t:'A light and a switch',say:'This is the simplest circuit. Power leaves on the hot side, goes through the switch, through the bulb, and back on the neutral side. It only works when the loop is complete.',parts:[P('p',70,330),SW('s',90,130),LAMP('l',270,150)],done:W('p.L s.a','s.b l.a','l.b p.N')},
+{t:'Two bulbs in series',say:'In series, the same current goes through one bulb and then the next. They share the push, so both glow dimly. Take one path away and both go dark.',parts:[P('p',70,330),SW('s',80,120),LAMP('l',220,90),LAMP('m',290,210)],done:W('p.L s.a','s.b l.a','l.b m.a','m.b p.N')},
+{t:'Two bulbs in parallel',say:'In parallel, each bulb gets its own path from hot to neutral. Both shine at full brightness. This is how house lights are wired.',parts:[P('p',70,340),SW('s',80,130),LAMP('l',220,110),LAMP('m',270,250)],done:W('p.L s.a','s.b l.a','l.a m.a','l.b p.N','m.b p.N')},
+{t:'Two-way switches',say:'Two switches, one light. Each switch sends power to the top wire or the bottom wire. When both choose the same wire, the light is on.',parts:[P('p',60,350),TW('s',80,170),TW('u',270,170,true),LAMP('l',300,310)],done:W('p.L s.c','s.a u.a','s.b u.b','u.c l.a','l.b p.N')},
+{t:'Three switches',say:'Add an intermediate switch in the middle. It passes the two traveler wires straight through, or crosses them over. Now any of the three switches can change the light.',parts:[P('p',60,350),TW('s',60,140),INT('i',180,140),TW('u',300,140,true),LAMP('l',290,310)],done:W('p.L s.c','s.a i.a','s.b i.b','i.c u.a','i.d u.b','u.c l.a','l.b p.N')},
+{t:'A dimmer',say:'A dimmer sits where the switch would be. Slide it, and the bulb gets less or more of each electrical wave.',parts:[P('p',70,330),DIM('d',100,140),LAMP('l',270,150)],done:W('p.L d.a','d.b l.a','l.b p.N')},
+{t:'A motion light',say:'The motion sensor is a switch that closes by itself when it sees warm movement. Tap it to walk by.',parts:[P('p',70,330),MO('s',100,120),LAMP('l',270,170)],done:W('p.L s.a','s.b l.a','l.b p.N')},
+{t:'A night light',say:'The light sensor closes the path when it gets dark, and opens it when the sun comes up. Tap it to change day into night.',parts:[P('p',70,330),DK('s',100,120),LAMP('l',270,170)],done:W('p.L s.a','s.b l.a','l.b p.N')},
+{t:'Breaker protection',say:'The breaker comes first, right after the power. If hot ever touches neutral with nothing in between, that is a short circuit, and the breaker trips to stop it.',parts:[P('p',60,340),BR('k',70,160),SW('s',180,90),LAMP('l',290,180)],done:W('p.L k.a','k.b s.a','s.b l.a','l.b p.N')},
+{t:'A smart switch',say:'In a smart switch, a relay does the switching. The relay needs its own power, so it also connects to neutral. Tap the phone on it to send on or off.',parts:[P('p',60,350),RL('r',140,160),LAMP('l',290,170)],done:W('p.L r.a','r.b l.a','l.b p.N','r.n p.N')}];
+})();
+(()=>{
+const box=document.createElement('div');box.id='wb';box.style.display='none';
+box.innerHTML=`<style>#wbcv{width:100%;touch-action:none;display:block;background:#fff;border:6px solid #9aa0ab;border-radius:10px}#wb .row{flex-wrap:wrap}#wb .row button{font-size:16px;padding:8px}#wbtopic{font:inherit;width:100%;padding:8px;margin:6px 0}#wbsay{min-height:4.5em}#wbmsg{font-size:20px;min-height:1.5em;text-align:center}</style>
+<div class="row"><button id="wbback">Back</button><button id="wbvoice">Voice on</button><button id="wball">Whole board</button></div>
+<select id="wbtopic"></select><canvas id="wbcv" width="720" height="840"></canvas><p id="wbmsg"></p>
+<div class="row"><button id="wbprev">Previous</button><button class="pri" id="wbexp">Try it myself</button><button id="wbnext">Next</button></div>
+<div class="row" id="wbtools" style="display:none"><button id="wbundo">Undo</button><button id="wbreset">Reset</button><button id="wbdone">Show finished</button></div><p id="wbsay"></p>`;
+$('home').after(box);
+const cv=$('wbcv'),g=cv.getContext('2d'),AW=360,AH=420,COLS=3,INK='#26304a',RED='#e0342b';
+const pos=i=>[(i%COLS)*(AW+60),Math.floor(i/COLS)*(AH+60)];
+const ROWS=Math.ceil(BOARD.length/COLS),BW=COLS*(AW+60)-60,BH=ROWS*(AH+60)-60;
+const ALL={x:BW/2,y:BH/2,z:Math.min(AW/(BW+40),AH/(BH+40))};
+const st=BOARD.map((b,i)=>({wires:b.done.map(w=>[...w]),mine:[],hist:[],exp:false,s:{},won:false,tripped:false}));
+let cur=0,cam={...ALL},tour=null,raf=0,vo=true,drag=null,born=0,hand=0,T=0,whole=false;
+const TERM=p=>({power:{L:[24,-12],N:[24,18]},sw:{a:[-34,0],b:[34,0]},lamp:{a:[-26,26],b:[26,26]},two:p.flip?{a:[-34,-22],b:[-34,22],c:[34,0]}:{c:[-34,0],a:[34,-22],b:[34,22]},inter:{a:[-34,-22],b:[-34,22],c:[34,-22],d:[34,22]},dim:{a:[-36,0],b:[36,0]},motion:{a:[-34,6],b:[34,6]},dark:{a:[-34,6],b:[34,6]},brk:{a:[-34,0],b:[34,0]},relay:{a:[-44,0],b:[44,0],n:[0,48]}})[p.type];
+const term=(i,name)=>{const[id,t]=name.split('.'),p=BOARD[i].parts.find(q=>q.id===id),o=TERM(p)[t];return[p.x+o[0],p.y+o[1]]};
+const val=(i,p)=>{const v=st[i].s[p.id];return v!==undefined?v:p.type==='dim'?.7:p.type==='brk'?1:0};
+/* which terminal pairs are joined inside each part right now */
+function joins(p,v){const i=p.id+'.';if(p.type==='sw'||p.type==='motion'||p.type==='dark'||p.type==='brk')return v?[[i+'a',i+'b']]:[];if(p.type==='two')return[[i+'c',i+(v?'b':'a')]];if(p.type==='inter')return v?[[i+'a',i+'d'],[i+'b',i+'c']]:[[i+'a',i+'c'],[i+'b',i+'d']];if(p.type==='relay')return v?[[i+'a',i+'b']]:[];return[]}
+/* work out each lamp: every lamp is a resistor, the rest are plain wire */
+function solve(i,wires,vals){const b=BOARD[i],par={},f=x=>par[x]===undefined||par[x]===x?x:(par[x]=f(par[x])),u=(a,c)=>{par[f(a)]=f(c)};
+ wires.forEach(([a,c])=>u(a,c));const P_=b.parts.find(p=>p.type==='power').id,L=P_+'.L',N=P_+'.N';let dim=1;
+ b.parts.forEach(p=>{const v=vals(p);if(p.type==='dim'){if(v>.04)u(p.id+'.a',p.id+'.b');dim=v}else joins(p,v).forEach(([a,c])=>u(a,c))});
+ const hot=f(L),neu=f(N),lamps=b.parts.filter(p=>p.type==='lamp'),relays=b.parts.filter(p=>p.type==='relay');
+ if(hot===neu)return{short:true,v:lamps.map(()=>0),f,hot,neu};
+ const loads=lamps.map(p=>[f(p.id+'.a'),f(p.id+'.b')]),nodes=[...new Set(loads.flat())].filter(n=>n!==hot&&n!==neu),V={[hot]:1,[neu]:0};nodes.forEach(n=>V[n]=.5);
+ for(let k=0;k<200;k++)nodes.forEach(n=>{let s=0,c=0;loads.forEach(([a,d])=>{if(a===n&&d!==n){s+=V[d];c++}else if(d===n&&a!==n){s+=V[a];c++}});if(c)V[n]=s/c});
+ /* a floating piece not tied to power carries nothing */
+ const live=new Set([hot]),ret=new Set([neu]);for(let k=0;k<6;k++)loads.forEach(([a,c])=>{if(live.has(a))live.add(c);if(live.has(c))live.add(a);if(ret.has(a))ret.add(c);if(ret.has(c))ret.add(a)});
+ const v=loads.map(([a,c])=>live.has(a)&&ret.has(a)?Math.abs(V[a]-V[c])*dim:0);
+ const fed=relays.every(p=>f(p.id+'.n')===neu);return{short:false,v,f,hot,neu,fed}}
+/* behaves the same as the finished circuit for every switch position */
+function matches(i){const b=BOARD[i],S=st[i],keys=b.parts.filter(p=>['sw','two','inter','motion','dark','relay'].includes(p.type));
+ for(let m=0;m<1<<keys.length;m++){const vals=p=>{const k=keys.indexOf(p);return k>=0?(m>>k)&1:p.type==='brk'?1:p.type==='dim'?1:0};const a=solve(i,S.wires,vals),c=solve(i,b.done,vals);
+  if(a.short||a.v.some((x,k)=>Math.abs(x-c.v[k])>.06))return false;if(b.parts.some(p=>p.type==='relay')&&!a.fed)return false}
+ return b.parts.filter(p=>p.type==='brk'||p.type==='dim').every(p=>{const a=solve(i,S.wires,q=>q===p?0:q.type==='brk'?1:q.type==='dim'?1:1);return a.v.every(x=>x<.01)})}
+/* ---- drawing ---- */
+let seed=1;const j=a=>{seed=(seed*16807)%2147483647;return(seed/2147483647-.5)*a};
+const line=(pts,c=INK,w=2.4)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();pts.forEach(([x,y],i)=>i?g.quadraticCurveTo((pts[i-1][0]+x)/2+j(3),(pts[i-1][1]+y)/2+j(3),x,y):g.moveTo(x,y));g.stroke()};
+const ring=(x,y,r,c=INK,fill,w)=>{if(fill){g.fillStyle=fill;g.beginPath();g.arc(x,y,r,0,7);g.fill()}line(Array.from({length:13},(_,i)=>[x+Math.cos(i/12*6.6)*r,y+Math.sin(i/12*6.6)*r]),c,w)};
+const rect=(x,y,w,h,fill,c)=>{if(fill){g.fillStyle=fill;g.fillRect(x,y,w,h)}line([[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]],c)};
+const text=(s,x,y,size=17,c=INK,al='center')=>{g.font=`${size}px 'Patrick Hand',cursive`;g.fillStyle=c;g.textAlign=al;g.fillText(s,x,y)};
+const bez=(a,c)=>{const sag=Math.min(46,Math.hypot(c[0]-a[0],c[1]-a[1])*.18),m=[(a[0]+c[0])/2,(a[1]+c[1])/2+sag];return Array.from({length:13},(_,i)=>{const t=i/12;return[(1-t)**2*a[0]+2*(1-t)*t*m[0]+t*t*c[0],(1-t)**2*a[1]+2*(1-t)*t*m[1]+t*t*c[1]]})};
+function dots(pts){let len=0;const s=[];for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);s.push(l);len+=l}
+ for(let d=(T*46)%24;d<len;d+=24){let q=d,k=0;while(q>s[k]){q-=s[k];k++}const[a,c]=[pts[k],pts[k+1]],f=q/s[k];ring(a[0]+(c[0]-a[0])*f,a[1]+(c[1]-a[1])*f,3,'#1c6fd1','#6cb2ff',1)}}
+function part(i,p,res,k){const v=val(i,p),{x,y}=p;
+ if(p.type==='power'){rect(x-30,y-28,54,62,'#c9e2b8');text('power',x-3,y+8,16);text('hot',x+42,y-18,14,RED);text('neutral',x+30,y+38,14,'#4a5270','left')}
+ if(p.type==='sw'){rect(x-30,y-34,60,62,'#fffdf6');line([[x-34,y],[x-16,y]]);line([[x+16,y],[x+34,y]]);line([[x-16,y],v?[x+16,y]:[x+10,y-24]],'#c25a16',7);ring(x-16,y,4);ring(x+16,y,4);text(v?'switch ON':'switch OFF',x,y+46,16)}
+ if(p.type==='lamp'){const b=res.v[BOARD[i].parts.filter(q=>q.type==='lamp').indexOf(p)];if(b>.02){const q=g.createRadialGradient(x,y,4,x,y,70);q.addColorStop(0,`rgba(255,214,60,${b*.95})`);q.addColorStop(1,'rgba(255,214,60,0)');g.fillStyle=q;g.beginPath();g.arc(x,y,70,0,7);g.fill()}
+  ring(x,y,24,INK,b>.6?'#ffd84a':b>.02?'#f6e6a6':'#f6f5ef');line([[x-8,y+6],[x-4,y-6],[x,y+4],[x+4,y-6],[x+8,y+6]],'#c25a16',2);line([[x-10,y+22],[x-26,y+26]]);line([[x+10,y+22],[x+26,y+26]]);rect(x-10,y+20,20,14,'#9aa2b5')}
+ if(p.type==='two'){rect(x-30,y-40,60,80,'#fffdf6');const t=TERM(p),com=[x+t.c[0]*.45,y],to=[x+(t.a[0])*.55,y+(v?t.b[1]:t.a[1])];line([[x+t.c[0],y],com]);for(const n of['a','b'])line([[x+t[n][0],y+t[n][1]],[x+t[n][0]*.55,y+t[n][1]]]);line([com,to],'#c25a16',7);ring(com[0],y,4);text('two-way',x,y+58,15)}
+ if(p.type==='inter'){rect(x-30,y-40,60,80,'#fffdf6');for(const s of[-1,1])for(const d of[-1,1])line([[x+s*34,y+d*22],[x+s*20,y+d*22]]);line([[x-20,y-22],[x+20,v?y+22:y-22]],'#c25a16',6);line([[x-20,y+22],[x+20,v?y-22:y+22]],'#c25a16',6);text('middle',x,y+58,15)}
+ if(p.type==='dim'){rect(x-32,y-36,64,72,'#fffdf6');ring(x,y,22,INK,'#e9e6da');const a=2.4+v*4.6;line([[x,y],[x+Math.cos(a)*19,y+Math.sin(a)*19]],RED,5);line([[x-36,y],[x-22,y]]);line([[x+22,y],[x+36,y]]);text('dimmer '+Math.round(v*100),x,y+54,16)}
+ if(p.type==='motion'){rect(x-28,y-22,56,34,'#e9e6da');g.fillStyle='#e8eefc';g.beginPath();g.arc(x,y+12,15,0,3.14);g.fill();line([[x-15,y+12],[x-8,y+24],[x+8,y+24],[x+15,y+12]]);line([[x-34,y+6],[x-28,y+6]]);line([[x+28,y+6],[x+34,y+6]]);
+  if(v){const w=Math.sin(T*3)*40;ring(x+w,y+66,7,INK,'#ffc9a0');line([[x+w,y+73],[x+w,y+90]]);line([[x+w-8,y+104],[x+w,y+90],[x+w+8,y+104]])}text(v?'sees you':'tap: walk by',x,y-30,16,v?RED:INK)}
+ if(p.type==='dark'){ring(x,y,26,INK,v?'#c9cfe8':'#fff3b0');if(v){ring(x+10,y-44,12,INK,'#fff3b0');ring(x+17,y-48,10,'#fff','#fff')}else{ring(x,y-46,11,INK,'#ffd84a');for(let n=0;n<8;n++)line([[x+Math.cos(n*.785)*15,y-46+Math.sin(n*.785)*15],[x+Math.cos(n*.785)*21,y-46+Math.sin(n*.785)*21]],'#d99000',2)}text('eye',x,y+5,15);line([[x-34,y+6],[x-26,y]]);line([[x+26,y],[x+34,y+6]]);text(v?'night':'day',x,y+48,17)}
+ if(p.type==='brk'){rect(x-28,y-36,56,72,'#e6e6e6');rect(v?x-4:x-20,y-10,26,22,v?'#555':RED);line([[x-34,y],[x-28,y]]);line([[x+28,y],[x+34,y]]);text(v?'breaker on':'TRIPPED',x,y+54,16,v?INK:RED)}
+ if(p.type==='relay'){rect(x-40,y-44,80,88,'#dbe7fb');line([[x-44,y],[x-18,y]]);line([[x+18,y],[x+44,y]]);line([[x-18,y],v&&res.fed?[x+18,y]:[x+12,y-22]],'#c25a16',7);for(let n=0;n<4;n++)ring(x-12+n*8,y+22,7,v&&res.fed?RED:'#8a93a8',null,1.6);line([[x,y+29],[x,y+48]],'#4a5270');rect(x+8,y-40,24,30,'#fff');text(v?'ON':'OFF',x+20,y-21,12);text('smart switch',x,y-52,16)}
+ for(const[n,o]of Object.entries(TERM(p)))ring(x+o[0],y+o[1],st[i].exp&&i===cur?8+Math.sin(T*4)*1.2:5,INK,n==='L'?RED:n==='N'?'#4a5270':'#d9a22b',2)}
+function area(i,near){const[ax,ay]=pos(i),b=BOARD[i],S=st[i];g.save();g.translate(ax,ay);seed=11+i+Math.floor(T*3.5)%3;
+ const age=i===cur&&!whole?T-born:99,prog=n=>Math.max(0,Math.min(1,(age-n*.35)/.6));
+ rect(0,0,AW,AH,null,i===cur?'#e0a100':'#cfd3da');text(b.t,AW/2,32,24,i===cur?RED:INK);
+ const res=solve(i,S.wires,p=>val(i,p));
+ if(res.short&&!S.exp===false&&!S.tripped&&S.wires.length){S.tripped=true;sfx('trip');const br=b.parts.find(p=>p.type==='brk');if(br)S.s[br.id]=0;say(br?'Short circuit. The breaker tripped. Take out the wrong wire, then tap the breaker.':'Short circuit: hot touched neutral. In a house the breaker would trip. Undo that wire.')}
+ if(!res.short)S.tripped=false;
+ b.parts.forEach((p,n)=>{if(prog(n)>0){g.globalAlpha=prog(n);part(i,p,res,n);g.globalAlpha=1}});
+ const lit=res.v.some(x=>x>.02);
+ S.wires.forEach(([a,c],n)=>{const A=term(i,a),C=term(i,c),pts=bez(A,C),pr=S.exp?1:prog(b.parts.length+n);if(pr<=0)return;const root=res.f(a),col=root===res.hot?RED:root===res.neu?'#4a5270':'#7a8198';line(pts.slice(0,Math.max(2,Math.ceil(pts.length*pr))),col,4.5);if(lit&&near&&pr>=1&&(root===res.hot||root===res.neu||res.v.some(x=>x>.02)))dots(root===res.neu?[...pts]:pts)});
+ if(res.short&&S.wires.length){for(let k=0;k<5;k++){const x=170+Math.cos(T*9+k*1.3)*40,y=240+Math.sin(T*11+k*2)*30;line([[x,y-14],[x-7,y],[x+3,y],[x-3,y+14]],RED,3)}text('SHORT CIRCUIT',180,240,28,RED)}
+ if(S.exp&&i===cur){if(drag&&drag.from){line(bez(term(i,drag.from),drag.at),'#e0a100',4)}text('drag gold dot to gold dot. tap a wire to remove it.',180,404,15,'#6a7290')}
+ g.restore()}
+function mix(a,b,k){const e=k<.5?2*k*k:1-(-2*k+2)**2/2;return{x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e,z:a.z*Math.pow(b.z/a.z,e)}}
+const focus=i=>{const[x,y]=pos(i);return{x:x+AW/2,y:y+AH/2,z:.98}};
+function frame(t){T=t/1000;
+ if(tour){if(tour.t0===null)tour.t0=T;const u=(T-tour.t0)/tour.d[tour.k];cam=mix(tour.path[tour.k],tour.path[tour.k+1],Math.min(1,u));if(u>=1){tour.k++;tour.t0=T;if(tour.k>=tour.path.length-1){const end=tour.end;tour=null;end&&end()}}}
+ /* watching: switches work by themselves until you touch one */
+ const S=st[cur];if(!S.exp&&!whole&&!tour&&T-hand>8&&T-born>4){const k=Math.floor(T/1.8),b=BOARD[cur],keys=b.parts.filter(p=>['sw','two','inter','motion','dark','relay'].includes(p.type));if(keys.length&&k!==S.tick){S.tick=k;const p=keys[k%keys.length];S.s[p.id]=val(cur,p)?0:1}const d=b.parts.find(p=>p.type==='dim');if(d)S.s[d.id]=.55+.42*Math.sin(T*1.2)}
+ g.setTransform(1,0,0,1,0,0);g.fillStyle='#fff';g.fillRect(0,0,720,840);g.setTransform(2*cam.z,0,0,2*cam.z,360-cam.x*2*cam.z,420-cam.y*2*cam.z);
+ BOARD.forEach((b,i)=>{const[x,y]=pos(i);if(Math.abs(x+AW/2-cam.x)<(AW/2+180/cam.z+40)&&Math.abs(y+AH/2-cam.y)<(AH/2+210/cam.z+40))area(i,cam.z>.5)});
+ raf=requestAnimationFrame(frame)}
+function say(t){$('wbmsg').textContent='';$('wbsay').textContent=t}
+function speak(){hush();if(vo)play('w-'+cur,()=>{},()=>{})}
+function ui(){const S=st[cur];$('wbtopic').value=cur;$('wbexp').textContent=S.exp?'Watch it':'Try it myself';$('wbtools').style.display=S.exp?'':'none';$('wbmsg').textContent=S.exp&&S.won?'You built it!':''}
+function goTo(i,first){const from=cur;cur=i;whole=false;drag=null;hush();say(BOARD[i].say);ui();born=1e9;
+ const end=()=>{born=T;hand=0;speak()};const overview={...ALL};
+ /* show the old one, zoom out, then zoom in on the new one */
+ tour={path:first?[overview,overview,focus(i)]:[cam.z<.6?cam:focus(from),overview,overview,focus(i)],d:first?[.9,1.3]:[1.1,.5,1.3],k:0,t0:null,end}}
+BOARD.forEach((b,i)=>$('wbtopic').add(new Option((i+1)+'. '+b.t,i)));
+$('wbtopic').onchange=()=>goTo(+$('wbtopic').value);
+$('wbprev').onclick=()=>goTo((cur+BOARD.length-1)%BOARD.length);$('wbnext').onclick=()=>goTo((cur+1)%BOARD.length);
+$('wball').onclick=()=>{hush();whole=true;tour={path:[cam,{...ALL}],d:[1.1],k:0,t0:null};say('Here is the whole board. Tap any circuit to zoom in.')};
+$('wbvoice').onclick=()=>{vo=!vo;$('wbvoice').textContent=vo?'Voice on':'Voice off';if(!vo)hush();else speak()};
+const push=()=>{const S=st[cur];S.hist.push(JSON.stringify(S.wires))};
+const check=()=>{const S=st[cur],ok=matches(cur);if(ok&&!S.won){S.won=true;sfx('win');say('You built it. It works just like the real circuit. Try the switches.')}if(!ok)S.won=false;ui()};
+$('wbexp').onclick=()=>{const S=st[cur];if(whole)goTo(cur);S.exp=!S.exp;S.s={};S.won=false;if(S.exp){S.wires=S.mine;S.hist=S.hist||[];hush();say('All the wires are off. Drag from one gold dot to another to connect them. Start at the hot side of the power.')}else{S.mine=S.wires;S.wires=BOARD[cur].done.map(w=>[...w]);born=T;say(BOARD[cur].say);speak()}ui()};
+$('wbundo').onclick=()=>{const S=st[cur];if(S.hist.length){S.wires=JSON.parse(S.hist.pop());S.mine=S.wires;sfx('tap');check()}};
+$('wbreset').onclick=()=>{const S=st[cur];push();S.wires=S.mine=[];S.s={};S.won=false;say('Board cleared. Start at the hot side of the power.');ui()};
+$('wbdone').onclick=()=>{const S=st[cur];push();S.wires=S.mine=BOARD[cur].done.map(w=>[...w]);S.s={};S.won=true;say('This is the finished circuit. Try the switches, or press reset to build it again. '+BOARD[cur].say);ui()};
+const at=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*720/r.width,y=(e.clientY-r.top)*840/r.height,wx=(x-360)/(2*cam.z)+cam.x,wy=(y-420)/(2*cam.z)+cam.y,[ax,ay]=pos(cur);return{wx,wy,x:wx-ax,y:wy-ay}};
+const near=(x,y)=>{let best=null,d=24;for(const p of BOARD[cur].parts)for(const[n,o]of Object.entries(TERM(p))){const q=Math.hypot(p.x+o[0]-x,p.y+o[1]-y);if(q<d){d=q;best=p.id+'.'+n}}return best};
+cv.onpointerdown=e=>{if(tour)return;const m=at(e),S=st[cur];
+ if(whole||cam.z<.6){const i=BOARD.findIndex((b,i)=>{const[x,y]=pos(i);return m.wx>=x&&m.wx<=x+AW&&m.wy>=y&&m.wy<=y+AH});if(i>=0)goTo(i);return}
+ cv.setPointerCapture(e.pointerId);
+ if(S.exp){const t=near(m.x,m.y);if(t){drag={from:t,at:[m.x,m.y]};return}}
+ for(const p of BOARD[cur].parts){if(Math.hypot(p.x-m.x,p.y-m.y)>(p.type==='relay'?44:38))continue;hand=T;const v=val(cur,p);
+  if(p.type==='dim'){drag={dim:p,y:e.clientY,v};return}
+  if(p.type==='brk'){if(!v){if(solve(cur,S.wires,q=>q.type==='brk'?1:val(cur,q)).short){sfx('trip');say('It trips again. The short is still there. Remove the wrong wire first.')}else{S.s[p.id]=1;sfx('on')}}else{S.s[p.id]=0;sfx('off')}return}
+  if(['sw','two','inter','motion','dark','relay'].includes(p.type)){S.s[p.id]=v?0:1;clack();return}}
+ if(S.exp){const k=S.wires.findIndex(([a,c])=>bez(term(cur,a),term(cur,c)).some(q=>Math.hypot(q[0]-m.x,q[1]-m.y)<13));if(k>=0){push();S.wires.splice(k,1);S.mine=S.wires;sfx('off');check()}}};
+cv.onpointermove=e=>{if(!drag)return;if(drag.dim){st[cur].s[drag.dim.id]=Math.max(0,Math.min(1,drag.v+(drag.y-e.clientY)/160));hand=T;return}const m=at(e);drag.at=[m.x,m.y]};
+cv.onpointerup=e=>{if(drag&&drag.from){const m=at(e),to=near(m.x,m.y),S=st[cur];if(to&&to!==drag.from&&!S.wires.some(([a,c])=>a===drag.from&&c===to||a===to&&c===drag.from)){push();S.wires.push([drag.from,to]);S.mine=S.wires;sfx('on');check()}}drag=null};
+cv.onpointercancel=()=>drag=null;
+const go=document.createElement('button');go.id='gowb';go.innerHTML='<svg viewBox="0 0 72 58" fill="none" stroke="#2b2b2b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h58v38H7zM18 45l-5 9M54 45l5 9M17 32h11l8-14 8 14h11"/></svg><b>Big whiteboard</b><small>Watch, then wire it yourself</small>';
+$('gofix').before(go);
+go.onclick=()=>{$('home').style.display='none';box.style.display='';load(who);cam={...ALL};cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);goTo(cur,true);scrollTo(0,0)};
+$('wbback').onclick=()=>{hush();cancelAnimationFrame(raf);box.style.display='none';$('home').style.display=''};
+window.__wb={st,matches,solve,go:goTo,get cam(){return cam},board:BOARD};
+})();
+
 </script>
 </body></html>
