@@ -795,6 +795,11 @@ function setVoice(v){voice=v;try{localStorage.setItem('mute',v?'0':'1')}catch(e)
 function paintVoice(){for(const id of['voice','seevoice','hvoice','fixvoice','wbvoice']){const b=$(id);if(b)b.textContent=voice?'Voice on':'Voice off'}const m=$('muteall');if(m)m.textContent=voice?'Voice on':'Voice off'}
 let who='mm';try{const v=localStorage.getItem('voice');if(VOICES.some(x=>x[0]===v))who=v}catch(e){}
 const clip=new Audio(),packs={};
+/* phones only let sound start from a tap, so claim the player on the first one */
+let unlocked=false;
+const SILENT=(()=>{const n=800,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>[...t].forEach((c,i)=>b[o+i]=c.charCodeAt(0));w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);return'data:audio/wav;base64,'+btoa(String.fromCharCode(...b))})();
+for(const ev of['pointerdown','touchend','click'])document.addEventListener(ev,()=>{if(unlocked||!clip.paused)return;clip.onended=clip.onerror=null;clip.src=SILENT;const p=clip.play();if(p)p.then(()=>unlocked=true).catch(()=>{})},true);
+function note_(t){let d=document.getElementById('vnote');if(!d){d=document.createElement('div');d.id='vnote';d.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:#2b2b2b;color:#fff;padding:8px 16px;border-radius:12px;font-size:18px;z-index:99;pointer-events:none';document.body.append(d)}d.textContent=t||'';d.style.display=t?'':'none'}
 function load(v){if(v.startsWith('c:'))v='mm';return packs[v]||(packs[v]={p:fetch('voice-'+v+'.json').then(r=>r.json()).then(d=>packs[v].d=d).catch(()=>{delete packs[v]})})}
 function hush(){if(typeof tts!=='undefined'&&tts)tts.stop().catch(()=>{});token++;clearTimeout(timer);clip.onended=clip.onerror=null;clip.pause()}
 function open(i){unScen();hush();stopPen();$('try').style.display='';L[i].touched=false;L[i].done=false;unmark();cancelAnimationFrame(camRaf);setBox([0,0,360,300]);cur=L[i];S={...cur.init};step=0;playing=true;$('home').style.display='none';$('lesson').style.display='block';$('title').textContent=cur.t;
@@ -834,12 +839,12 @@ function speak(t){const my=token,done=()=>{if(my!==token)return;token++;clearTim
  if(!voice){quiet();return}
  play((cur.k??L.indexOf(cur))+'-'+step,done,quiet)}
 function play(key,done,quiet){if(who.startsWith('c:')){const my=token,text=textFor(String(key));if(tts&&text){tts.speak(text.replace('P I R','P.I.R.'),{voice:who.slice(2),rate:.95,language:'en'}).then(()=>{if(my===token)done()}).catch(e=>{if(my!==token)return;if(e&&e.code==='stopped')quiet();else packed(key,done,quiet,'mm')});return}return packed(key,done,quiet,'mm')}packed(key,done,quiet,who)}
-function packed(key,done,quiet,who){const my=token,go=()=>{if(my!==token)return;let d=packs[who]&&packs[who].d;if(!d||!d[key]){if(who!=='mm'&&d){const m=load('mm');if(!m.d){m.p.then(go);return}d=m.d}if(!d||!d[key]){quiet();return}}clip.src='data:audio/mpeg;base64,'+d[key];clip.onended=done;clip.onerror=quiet;clip.play().catch(quiet)};
- const k=load(who);k.d?go():k.p.then(go)}
+function packed(key,done,quiet,who){const my=token,go=()=>{if(my!==token)return;let d=packs[who]&&packs[who].d;if(!d||!d[key]){if(who!=='mm'&&d){const m=load('mm');if(!m.d){m.p.then(go);return}d=m.d}if(!d||!d[key]){quiet();return}}clip.src='data:audio/mpeg;base64,'+d[key];clip.onended=done;clip.onerror=quiet;clip.play().catch(e=>{if(e&&e.name==='NotAllowedError'){unlocked=false;note_('Tap the screen, then Voice again');setTimeout(note_,3500)}quiet()})};
+ const k=load(who);if(k.d){go();return}note_('Loading the voice...');k.p.then(()=>{if(packs[who]&&packs[who].d)note_();else{note_('The voice could not load. Tap to try again.');setTimeout(note_,3500)}go()})}
 $('play').onclick=()=>{if(playing){playing=false;hush();btns()}else{playing=true;if(step===cur.steps.length-1){S={...cur.init};step=0;controls();show(true)}else show()}};
 $('next').onclick=()=>{if(step<cur.steps.length-1){step++;show()}};
 $('prev').onclick=()=>{if(step>0){step--;show()}};
-$('voice').onclick=()=>{setVoice(!voice);hush();btns();if(playing)speak(cur.steps[step][0])};
+$('voice').onclick=()=>{setVoice(!voice);hush();btns();if(playing)speak(cur.steps[step][0]);else if(voice)play((cur.k??L.indexOf(cur))+'-'+step,()=>{},()=>{})};
 document.querySelectorAll('.who select').forEach(e=>{e.innerHTML=VOICES.map(v=>`<option value="${v[0]}">${v[1]}</option>`).join('');e.value=who;e.onchange=()=>{who=e.value;try{localStorage.setItem('voice',who)}catch(x){}
  document.querySelectorAll('.who select').forEach(o=>o.value=who);
  if($('lesson').style.display==='block'){playing=true;hush();btns();speak(cur.steps[step][0])}else{hush();load(who);if(voice)play('r-10',()=>{},()=>{})}}});
@@ -1161,7 +1166,7 @@ function choose(k,b){const F=FIX[n];pickk=k;clearTimeout(tryTm);$('fixtry').styl
 go.onclick=()=>{$('home').style.display='none';box.style.display='';load(who);list()};
 $('fixback').onclick=()=>{if($('fixplay').style.display===''){list();return}stop();hush();box.style.display='none';$('home').style.display=''};
 $('fixlistbtn').onclick=list;$('fixagain').onclick=()=>{opts();intro()};$('fixnext').onclick=()=>openP((n+1)%FIX.length);
-$('fixvoice').onclick=()=>setVoice(!voice);
+$('fixvoice').onclick=()=>{setVoice(!voice);if(voice&&$('fixplay').style.display==='')speak('f-'+n+'-'+(st==='good'?2:st==='wrong'?pickk:'p'))};
 window.openFix=i=>{go.onclick();openP(i)};
 
 /* ---- drawing: every line draws itself, with a little wobble ---- */
@@ -1465,6 +1470,11 @@ $('wbback').onclick=()=>{hush();cancelAnimationFrame(raf);box.style.display='non
 window.__wb={st,matches,solve,go:goTo,get cam(){return cam},board:BOARD};
 })();
 
-(()=>{const b=document.createElement('button');b.id='muteall';b.style.marginLeft='8px';b.onclick=()=>setVoice(!voice);$('testv').after(b);paintVoice()})();
+(()=>{const b=document.createElement('button');b.id='muteall';b.style.marginLeft='8px';b.onclick=()=>{setVoice(!voice);if(voice){hush();load(who);play('r-10',()=>{},()=>{})}};$('testv').after(b);paintVoice()})();
+
+/* Menu puts you back where you were */
+(()=>{const h=document.getElementById('home');let y=0,shown=true;
+addEventListener('scroll',()=>{if(h.style.display!=='none')y=scrollY},{passive:true});
+new MutationObserver(()=>{const on=h.style.display!=='none';if(on&&!shown){const to=y;requestAnimationFrame(()=>scrollTo(0,to))}shown=on}).observe(h,{attributes:true,attributeFilter:['style']})})();
 </script>
 </body></html>
