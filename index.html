@@ -313,7 +313,7 @@ function synth(c,name,t){const out=c.createGain();out.gain.value=.7;out.connect(
   trip(){noise(0,.02,'highpass',2500,.7,.9);noise(.02,.12,'lowpass',600,1,1.6);tone(.02,140,45,.28,.9);tone(.09,900,600,.05,.1,'square')},
   blip(){tone(0,620,880,.12,.22);tone(.09,880,990,.14,.14)},
   win(){[523,659,784,1047].forEach((f,i)=>{tone(i*.085,f,f,.32,.22);tone(i*.085,f*2,f*2,.18,.05)})}})[name]()}
-let ac;function sfx(name){if(!sfxOn)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();synth(ac,name,ac.currentTime+.005)}catch(e){}}
+let ac;function sfx(name){if(!sfxOn||!voice)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();synth(ac,name,ac.currentTime+.005)}catch(e){}}
 let flipUp=true;const clack=()=>{sfx(flipUp?'on':'off');flipUp=!flipUp};
 function tick(){}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b)return;if(b.closest('#ctl'))clack();else sfx('tap')},true);
@@ -763,7 +763,7 @@ elec:{t:'What is moving in the wire?',steps:[
  const move=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;if(xdrag(x,y))return;if(kind==='motion'){px=Math.max(20,Math.min(340,x));py=Math.max(60,Math.min(230,y))}else light=Math.max(0,Math.min(1,(x-30)/300))};
  cv.onpointerdown=e=>{drag=true;manual=true;const r=cv.getBoundingClientRect();xtap((e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height);if(kind==='types'){const y=(e.clientY-r.top)*H/r.height,i=Math.floor((y-34)/78);if(i>=0&&i<4)pick=i}if(kind==='oneway'){on=!on;sfx(on?'on':'off')}if(kind==='twoway'){e.clientX-r.left<r.width/2?a=!a:b=!b;clack()}if(kind==='types')sfx('tap');if(kind==='radio'){const q=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height,hit=['remote','phone','hub'].find(k=>Math.hypot(q-SPOT[k][0],y-SPOT[k][1])<52);if(hit)send(hit,performance.now())}cv.setPointerCapture(e.pointerId);move(e)};cv.onpointermove=e=>{if(drag)move(e)};cv.onpointerup=cv.onpointercancel=()=>drag=false;
  $('seenext').onclick=()=>step(n+1);$('seeprev').onclick=()=>step(n-1);$('seeplay').onclick=()=>{playing=!playing;if(playing)step(n);else{hush();$('seeplay').textContent='Play'}};
- $('seevoice').onclick=()=>{voice=!voice;btns();step(n)};
+ $('seevoice').onclick=()=>{setVoice(!voice);btns();step(n)};
  $('seeback').onclick=()=>{hush();cancelAnimationFrame(raf);$('see').style.display='none';$('home').style.display=''};
  document.querySelectorAll('[data-see]').forEach(b=>b.onclick=()=>openSee(b.dataset.see));
 })();
@@ -789,6 +789,10 @@ $('menu').onclick=e=>{const b=e.target.closest('button');if(b)open(+b.dataset.i)
 /* ---------- player ---------- */
 let cur,S,step,playing,voice=true,token=0,timer;
 const VOICES=[['mm','Mellow man'],['bm','Buttery man'],['gw','Glassy woman'],['ww','Warm woman'],['by','Boy'],['gl','Girl']];
+/* one mute for the whole app: any voice button changes them all, and it is remembered */
+try{voice=localStorage.getItem('mute')!=='1'}catch(e){}
+function setVoice(v){voice=v;try{localStorage.setItem('mute',v?'0':'1')}catch(e){}if(!v)hush();paintVoice()}
+function paintVoice(){for(const id of['voice','seevoice','hvoice','fixvoice','wbvoice']){const b=$(id);if(b)b.textContent=voice?'Voice on':'Voice off'}const m=$('muteall');if(m)m.textContent=voice?'All sound on':'All sound off (muted)'}
 let who='mm';try{const v=localStorage.getItem('voice');if(VOICES.some(x=>x[0]===v))who=v}catch(e){}
 const clip=new Audio(),packs={};
 function load(v){if(v.startsWith('c:'))v='mm';return packs[v]||(packs[v]={p:fetch('voice-'+v+'.json').then(r=>r.json()).then(d=>packs[v].d=d).catch(()=>{delete packs[v]})})}
@@ -835,17 +839,17 @@ function packed(key,done,quiet,who){const my=token,go=()=>{if(my!==token)return;
 $('play').onclick=()=>{if(playing){playing=false;hush();btns()}else{playing=true;if(step===cur.steps.length-1){S={...cur.init};step=0;controls();show(true)}else show()}};
 $('next').onclick=()=>{if(step<cur.steps.length-1){step++;show()}};
 $('prev').onclick=()=>{if(step>0){step--;show()}};
-$('voice').onclick=()=>{voice=!voice;hush();btns();if(playing)speak(cur.steps[step][0])};
+$('voice').onclick=()=>{setVoice(!voice);hush();btns();if(playing)speak(cur.steps[step][0])};
 document.querySelectorAll('.who select').forEach(e=>{e.innerHTML=VOICES.map(v=>`<option value="${v[0]}">${v[1]}</option>`).join('');e.value=who;e.onchange=()=>{who=e.value;try{localStorage.setItem('voice',who)}catch(x){}
  document.querySelectorAll('.who select').forEach(o=>o.value=who);
- if($('lesson').style.display==='block'){voice=true;playing=true;hush();btns();speak(cur.steps[step][0])}else{hush();load(who);play('r-10',()=>{},()=>{})}}});
+ if($('lesson').style.display==='block'){playing=true;hush();btns();speak(cur.steps[step][0])}else{hush();load(who);if(voice)play('r-10',()=>{},()=>{})}}});
 load(who);
 const base=()=>cur.extra?cur.base:L.indexOf(cur);
 $('mLesson').onclick=()=>open(base());$('mHow').onclick=()=>openExtra(base(),'h');$('mBad').onclick=()=>openExtra(base(),'b');
 $('scen').onclick=e=>{const b=e.target.closest('button[data-s]');if(b)openScen(+b.dataset.s)};
 $('sPrev').onclick=()=>openScen((cur.scen+SCEN.length-1)%SCEN.length);$('sNext').onclick=()=>openScen((cur.scen+1)%SCEN.length);
 $('back').onclick=()=>{hush();unmark();$('lesson').style.display='none';$('home').style.display=''};
-$('testv').onclick=()=>{hush();load(who);play('r-10',()=>{},()=>{})};
+$('testv').onclick=()=>{setVoice(true);hush();load(who);play('r-10',()=>{},()=>{})};
 /* ---------- review: photos of every screen, like it or mark it ---------- */
 const PHOTOS=[["00", "Lessons", "How a light works", "open(0)"], ["01", "Lessons", "One-way switch", "open(1)"], ["02", "Lessons", "Two-way switches", "open(2)"], ["03", "Lessons", "Intermediate switch", "open(3)"], ["04", "Lessons", "Dimmers", "open(4)"], ["05", "Lessons", "Motion sensors", "open(5)"], ["06", "Lessons", "Light sensors", "open(6)"], ["07", "Lessons", "Mechanical vs electronic", "open(7)"], ["08", "Lessons", "Smart switches", "open(8)"], ["09", "Lessons", "Series and parallel", "open(9)"], ["10", "Lessons", "Breakers and ground", "open(10)"], ["11", "Lessons", "What is electricity?", "open(11)"], ["12", "Lessons", "Kinds of bulbs", "open(12)"], ["13", "Lessons", "Kinds of switches", "open(13)"], ["14", "What happens", "How a light works", "openExtra(0,'h')"], ["15", "What happens", "One-way switch", "openExtra(1,'h')"], ["16", "What happens", "Two-way switches", "openExtra(2,'h')"], ["17", "What happens", "Intermediate switch", "openExtra(3,'h')"], ["18", "What happens", "Dimmers", "openExtra(4,'h')"], ["19", "What happens", "Motion sensors", "openExtra(5,'h')"], ["20", "What happens", "Light sensors", "openExtra(6,'h')"], ["21", "What happens", "Mechanical vs electronic", "openExtra(7,'h')"], ["22", "What happens", "Smart switches", "openExtra(8,'h')"], ["23", "What happens", "Series and parallel", "openExtra(9,'h')"], ["24", "What happens", "Breakers and ground", "openExtra(10,'h')"], ["25", "What happens", "What is electricity?", "openExtra(11,'h')"], ["26", "What happens", "Kinds of bulbs", "openExtra(12,'h')"], ["27", "What happens", "Kinds of switches", "openExtra(13,'h')"], ["28", "What goes wrong", "How a light works", "openExtra(0,'b')"], ["29", "What goes wrong", "One-way switch", "openExtra(1,'b')"], ["30", "What goes wrong", "Two-way switches", "openExtra(2,'b')"], ["31", "What goes wrong", "Intermediate switch", "openExtra(3,'b')"], ["32", "What goes wrong", "Dimmers", "openExtra(4,'b')"], ["33", "What goes wrong", "Motion sensors", "openExtra(5,'b')"], ["34", "What goes wrong", "Light sensors", "openExtra(6,'b')"], ["35", "What goes wrong", "Mechanical vs electronic", "openExtra(7,'b')"], ["36", "What goes wrong", "Smart switches", "openExtra(8,'b')"], ["37", "What goes wrong", "Series and parallel", "openExtra(9,'b')"], ["38", "What goes wrong", "Breakers and ground", "openExtra(10,'b')"], ["39", "What goes wrong", "What is electricity?", "openExtra(11,'b')"], ["40", "What goes wrong", "Kinds of bulbs", "openExtra(12,'b')"], ["41", "What goes wrong", "Kinds of switches", "openExtra(13,'b')"], ["42", "Every situation", "One bulb will not light", "openScen(0)"], ["43", "Every situation", "One lamp flickers", "openScen(1)"], ["44", "Every situation", "L E D glows faintly when off", "openScen(2)"], ["45", "Every situation", "Bulb is very hot", "openScen(3)"], ["46", "Every situation", "Bulb broke", "openScen(4)"], ["47", "Every situation", "Spiral bulb broke", "openScen(5)"], ["48", "Every situation", "Base stuck in socket", "openScen(6)"], ["49", "Every situation", "Switch does nothing", "openScen(7)"], ["50", "Every situation", "Switch sparks or pops", "openScen(8)"], ["51", "Every situation", "Switch plate is hot", "openScen(9)"], ["52", "Every situation", "Switch buzzes", "openScen(10)"], ["53", "Every situation", "Two-way switch only sometimes works", "openScen(11)"], ["54", "Every situation", "Which switch is this?", "openScen(12)"], ["55", "Every situation", "Motion light does not come on", "openScen(13)"], ["56", "Every situation", "Motion light never turns off", "openScen(14)"], ["57", "Every situation", "Yard light stays on all day", "openScen(15)"], ["58", "Every situation", "Yard light blinks at night", "openScen(16)"], ["59", "Every situation", "App says offline", "openScen(17)"], ["60", "Every situation", "Light turns on by itself", "openScen(18)"], ["61", "Every situation", "Half a room goes dark", "openScen(19)"], ["62", "Every situation", "Breaker trips again and again", "openScen(20)"], ["63", "Every situation", "Safety outlet will not reset", "openScen(21)"], ["64", "Every situation", "Lights dim when a big motor starts", "openScen(22)"], ["65", "Every situation", "Lights flicker all over the house", "openScen(23)"], ["66", "Every situation", "Some lights get very bright", "openScen(24)"], ["67", "Every situation", "Power goes out", "openScen(25)"], ["68", "Every situation", "Lightning storm", "openScen(26)"], ["69", "Every situation", "Burning or fishy smell", "openScen(27)"], ["70", "Every situation", "Smoke or fire", "openScen(28)"], ["71", "Every situation", "Water near a light or switch", "openScen(29)"], ["72", "Every situation", "Someone is getting a shock", "openScen(30)"], ["73", "Every situation", "Fallen power line", "openScen(31)"], ["74", "Every situation", "Cord under a rug", "openScen(32)"], ["75", "Every situation", "Chewed or cracked cord", "openScen(33)"], ["76", "3D house", "Living room", "openHouse()"], ["77", "3D house", "Hall", "openHouse()"], ["78", "3D house", "Bedroom", "openHouse()"], ["79", "3D house", "Kitchen", "openHouse()"], ["80", "3D house", "Bathroom", "openHouse()"], ["81", "3D house", "Porch", "openHouse()"]];
 (()=>{let votes={},db=null,at=0;let got;const pics=()=>got||(got=fetch('photos.json').then(r=>r.json()).then(d=>{$('rgrid').querySelectorAll('img').forEach(m=>m.src='data:image/jpeg;base64,'+d[m.dataset.i]);return d}));const key=p=>(p[1]+'-'+p[2]).toLowerCase().replace(/[^a-z0-9]+/g,'-');
@@ -1072,7 +1076,7 @@ addEventListener('resize',()=>engine&&engine.resize());
 /* the help text folds to two lines so it does not cover the view; tap to read it all */
 (()=>{const t=$('hsay');let tm;const fold=()=>Object.assign(t.style,{display:'-webkit-box',webkitBoxOrient:'vertical',webkitLineClamp:'2',overflow:'hidden'}),open=()=>{t.style.display='';t.style.overflow='';t.style.webkitLineClamp='';clearTimeout(tm);tm=setTimeout(fold,9000)};
  new MutationObserver(open).observe(t,{childList:true,characterData:true,subtree:true});t.onclick=open;open()})();
-$('hvoice').onclick=()=>{voice=!voice;hush();vlabel();if(voice){load(who);play('r-10',()=>{},()=>{})}};$('guide').onclick=guide;$('why').onclick=()=>{const i=LESSON[lastSw];$('hexit').onclick();open(i)};
+$('hvoice').onclick=()=>{setVoice(!voice);hush();vlabel();if(voice){load(who);play('r-10',()=>{},()=>{})}};$('guide').onclick=guide;$('why').onclick=()=>{const i=LESSON[lastSw];$('hexit').onclick();open(i)};
 $('map').onpointerdown=e=>{if(!built)return;const r=$('map').getBoundingClientRect(),x=((e.clientX-r.left)*128/r.width-4)/8-7.5,z=10-((e.clientY-r.top)*120/r.height-4)/8;
  const s=sw.find(s=>Math.hypot(s.pos.x-x,s.pos.z-z)<1);if(s){const to=SPOT[s.id];walkTo(to[0],to[1],s)}else if(x>-7&&x<7&&z>-3.5&&z<9.4)walkTo(x,z)};$('flip').onclick=()=>near&&near.press(near);$('look').onclick=lookAt;
 $('xray').onclick=()=>{xray=!xray;wires.forEach(w=>{w.m.setEnabled(xray);set(w.name,lights[w.name].v)});$('xray').textContent=xray?'Hide the wires':'See the wires';if(xray)say(8)};
@@ -1136,10 +1140,10 @@ box.innerHTML=`<style>#fixcv{width:100%;display:block;background:#fdfaf0;border:
 <div id="fixplay" style="display:none"><h2 id="fixtitle"></h2><canvas id="fixcv" width="720" height="560"></canvas><p id="fixsay"></p><div id="fixopts"></div><div class="row"><button id="fixagain">Watch again</button><button id="fixlistbtn">All problems</button><button class="pri" id="fixnext">Next problem</button></div></div>`;
 $('home').after(box);
 let done={};try{done=JSON.parse(localStorage.getItem('fixed')||'{}')}catch(e){}
-let n=0,st='bad',t0=0,raf=0,vo=true,order=[0,1,2];
+let n=0,st='bad',t0=0,raf=0,order=[0,1,2];
 const go=document.createElement('button');go.id='gofix';go.innerHTML='<svg viewBox="0 0 72 58" fill="none" stroke="#2b2b2b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M46 8a13 13 0 0 0-12 18L12 46l7 7 22-22a13 13 0 0 0 18-13l-9 8-9-2-2-9z"/></svg><b>Fix it game</b><small>'+FIX.length+' problems to solve</small>';
 const h=document.createElement('h2');h.textContent='Play';grid.prepend(h,go);
-const speak=k=>{hush();if(vo)play(k,()=>{},()=>{})};
+const speak=k=>{hush();if(voice)play(k,()=>{},()=>{})};
 function list(){stop();hush();$('fixpick').style.display='';$('fixplay').style.display='none';const L=$('fixlist');L.textContent='';let cat='';
  SCEN.forEach((x,i)=>{if(x[0]!==cat){cat=x[0];const h=document.createElement('h3');h.textContent=cat;L.append(h)}const b=document.createElement('button');b.textContent=x[3]+(done[i]?'  (fixed)':'');b.onclick=()=>openP(i);L.append(b)});
  $('fixscore').textContent='Fixed so far: '+Object.keys(done).length+' of '+FIX.length;scrollTo(0,0)}
@@ -1154,7 +1158,7 @@ function choose(k,b){const F=FIX[n];b.className=k===2?'yes':'no';$('fixsay').tex
 go.onclick=()=>{$('home').style.display='none';box.style.display='';load(who);list()};
 $('fixback').onclick=()=>{if($('fixplay').style.display===''){list();return}stop();hush();box.style.display='none';$('home').style.display=''};
 $('fixlistbtn').onclick=list;$('fixagain').onclick=()=>{opts();intro()};$('fixnext').onclick=()=>openP((n+1)%FIX.length);
-$('fixvoice').onclick=()=>{vo=!vo;$('fixvoice').textContent=vo?'Voice on':'Voice off';if(!vo)hush()};
+$('fixvoice').onclick=()=>setVoice(!voice);
 window.openFix=i=>{go.onclick();openP(i)};
 
 /* ---- drawing: every line draws itself, with a little wobble ---- */
@@ -1276,7 +1280,7 @@ const pos=i=>[(i%COLS)*(AW+60),Math.floor(i/COLS)*(AH+60)];
 const ROWS=Math.ceil(BOARD.length/COLS),BW=COLS*(AW+60)-60,BH=ROWS*(AH+60)-60;
 const ALL={x:BW/2,y:BH/2,z:Math.min(AW/(BW+40),AH/(BH+40))};
 const st=BOARD.map((b,i)=>({wires:b.done.map(w=>[...w]),mine:[],hist:[],exp:false,s:{},won:false,tripped:false}));
-let cur=0,cam={...ALL},tour=null,raf=0,vo=true,drag=null,born=0,hand=0,T=0,whole=false;
+let cur=0,cam={...ALL},tour=null,raf=0,drag=null,born=0,hand=0,T=0,whole=false;
 const TERM=p=>({power:{L:[24,-12],N:[24,18]},sw:{a:[-34,0],b:[34,0]},lamp:{a:[-26,26],b:[26,26]},two:p.flip?{a:[-34,-22],b:[-34,22],c:[34,0]}:{c:[-34,0],a:[34,-22],b:[34,22]},inter:{a:[-34,-22],b:[-34,22],c:[34,-22],d:[34,22]},dim:{a:[-36,0],b:[36,0]},motion:{a:[-34,6],b:[34,6]},dark:{a:[-34,6],b:[34,6]},brk:{a:[-34,0],b:[34,0]},relay:{a:[-44,0],b:[44,0],n:[0,48]}})[p.type];
 const term=(i,name)=>{const[id,t]=name.split('.'),p=BOARD[i].parts.find(q=>q.id===id),o=TERM(p)[t];return[p.x+o[0],p.y+o[1]]};
 const val=(i,p)=>{const v=st[i].s[p.id];return v!==undefined?v:p.type==='dim'?.7:p.type==='brk'?1:0};
@@ -1344,7 +1348,7 @@ function frame(t){T=t/1000;
  BOARD.forEach((b,i)=>{const[x,y]=pos(i);if(Math.abs(x+AW/2-cam.x)<(AW/2+180/cam.z+40)&&Math.abs(y+AH/2-cam.y)<(AH/2+210/cam.z+40))area(i,cam.z>.5)});
  raf=requestAnimationFrame(frame)}
 function say(t){$('wbmsg').textContent='';$('wbsay').textContent=t}
-function speak(){hush();if(vo)play('w-'+cur,()=>{},()=>{})}
+function speak(){hush();if(voice)play('w-'+cur,()=>{},()=>{})}
 function ui(){const S=st[cur];$('wbtopic').value=cur;$('wbexp').textContent=S.exp?'Watch it':'Try it myself';$('wbtools').style.display=S.exp?'':'none';$('wbmsg').textContent=S.exp&&S.won?'You built it!':''}
 function goTo(i,first){const from=cur;cur=i;whole=false;drag=null;hush();say(BOARD[i].say);ui();born=1e9;
  const end=()=>{born=T;hand=0;speak()};const overview={...ALL};
@@ -1354,7 +1358,7 @@ BOARD.forEach((b,i)=>$('wbtopic').add(new Option((i+1)+'. '+b.t,i)));
 $('wbtopic').onchange=()=>goTo(+$('wbtopic').value);
 $('wbprev').onclick=()=>goTo((cur+BOARD.length-1)%BOARD.length);$('wbnext').onclick=()=>goTo((cur+1)%BOARD.length);
 $('wball').onclick=()=>{hush();whole=true;tour={path:[cam,{...ALL}],d:[1.1],k:0,t0:null};say('Here is the whole board. Tap any circuit to zoom in.')};
-$('wbvoice').onclick=()=>{vo=!vo;$('wbvoice').textContent=vo?'Voice on':'Voice off';if(!vo)hush();else speak()};
+$('wbvoice').onclick=()=>{setVoice(!voice);if(voice)speak()};
 const push=()=>{const S=st[cur];S.hist.push(JSON.stringify(S.wires))};
 const check=()=>{const S=st[cur],ok=matches(cur);if(ok&&!S.won){S.won=true;sfx('win');say('You built it. It works just like the real circuit. Try the switches.')}if(!ok)S.won=false;ui()};
 $('wbexp').onclick=()=>{const S=st[cur];if(whole)goTo(cur);S.exp=!S.exp;S.s={};S.won=false;if(S.exp){S.wires=S.mine;S.hist=S.hist||[];hush();say('All the wires are off. Drag from one gold dot to another to connect them. Start at the hot side of the power.')}else{S.mine=S.wires;S.wires=BOARD[cur].done.map(w=>[...w]);born=T;say(BOARD[cur].say);speak()}ui()};
@@ -1382,5 +1386,6 @@ $('wbback').onclick=()=>{hush();cancelAnimationFrame(raf);box.style.display='non
 window.__wb={st,matches,solve,go:goTo,get cam(){return cam},board:BOARD};
 })();
 
+(()=>{const b=document.createElement('button');b.id='muteall';b.style.marginLeft='8px';b.onclick=()=>setVoice(!voice);$('testv').after(b);paintVoice()})();
 </script>
 </body></html>
