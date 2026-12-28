@@ -202,18 +202,18 @@ steps:[['Everything is made of tiny bits. Some of them, called electrons, can mo
 ['The flow is called current. When it goes through a light, the light shines. Press the button.',3]],
 ctl:[tog('on','Push','off','on')],
 up(s){$('stage').querySelectorAll('.el').forEach((e,i)=>{e.getAnimations().filter(a=>a.id==='m').forEach(a=>a.cancel());if(s.on){const a=e.animate([{transform:'translateX(0)'},{transform:'translateX(34px)'}],{duration:600,iterations:Infinity,direction:i%1?'reverse':'normal'});a.id='m'}});glow('a',s.on?1:0);return s.on?'Electrons moving: light on.':'No push: nothing flows.'}},
-{t:'Kinds of bulbs',s:'Old, spiral and LED',init:{on:true},
+{t:'Kinds of bulbs',s:'Old, spiral and LED',init:{a:true,b:true,c:true},
 svg:()=>lamp(1,'a',65,115,'Old style',0,42)+G(2,`<circle data-glow="b" cx="180" cy="105" r="44" fill="url(#glow)" opacity="0"/><path data-bulb="b" d="M168 125v-30q0-14 12-14t12 14v30h-7v-30q0-7-5-7t-5 7v30z" fill="#e3e8ee" stroke="#2b3348" stroke-width="2"/><rect x="166" y="124" width="28" height="18" rx="3" fill="#a7adba" stroke="#2b3348" stroke-width="2"/>`+txt(180,157,'Spiral (CFL)'))+lamp(3,'c',295,115,'LED',0,42)+[[65,60,1],[180,14,2],[295,9,3]].map(([x,w,g])=>G(g,`<rect x="${x-20}" y="${262-w}" width="40" height="${w}" rx="3" fill="#e0553f" stroke="#2b3348"/>`+txt(x,278,w+' watts')+(g===1?txt(x,188,'power used'):''))).join(''),
-steps:[['Here are three bulbs that give about the same amount of light.',0],
+steps:[['Here are three bulbs that give about the same amount of light.',3],
 ['The old style incandescent bulb heats a thin wire until it glows. It uses about 60 watts, and most of that turns into heat.',1],
 ['The spiral bulb is a compact fluorescent. Glowing gas lights up a white coating. It uses about 14 watts, and has a little mercury, so recycle it.',2],
 ['An L E D uses a tiny chip that makes light directly. About 9 watts. It stays cooler and lasts for years.',3],
 ['Less power means a smaller electric bill. Let a hot bulb cool before you ever touch it, and let a grown up change bulbs.',3]],
-ctl:[tog('on','Power','off','on')],
-up(s){for(const i of 'abc')glow(i,s.on?1:0);return s.on?'All three lit. Compare the power bars.':'Off.'}},
+ctl:[tog('a','Old style','off','on'),tog('b','Spiral','off','on'),tog('c','LED','off','on')],
+up(s){for(const i of 'abc')glow(i,s[i]?1:0);const n=[s.a,s.b,s.c].filter(Boolean).length;return n===3?'All three lit. Tap a bulb to switch just that one.':n?n+' of 3 lit. Each bulb has its own switch.':'All off.'}},
 {t:'Kinds of switches',s:'Rocker, button, chain and more',init:{k:[0,0,0,0,0,0]},
 svg:()=>[['Toggle',60,70],['Rocker',180,70],['Push button',300,70],['Pull chain',60,205],['Rotary knob',180,205],['Touch',300,205]].map(([n,x,y],i)=>G(i+1,`<rect x="${x-42}" y="${y-48}" width="84" height="96" rx="10" fill="#fffdf6" stroke="#2b3348" stroke-width="2"/><g data-sw="${i}"></g>`+txt(x,y+64,n))).join(''),
-steps:[['Switches come in many shapes. They all do one job: open or close a path.',0],
+steps:[['Switches come in many shapes. They all do one job: open or close a path.',6],
 ['The toggle switch has a little lever you flip up and down.',1],['The rocker is a wide paddle that tips like a seesaw.',2],
 ['A push button can stay on after one press. A doorbell button is different. It only works while you hold it.',3],
 ['A pull chain turns a part inside the lamp each time you tug.',4],['A rotary knob twists to switch.',5],
@@ -269,7 +269,7 @@ const GOAL=[['Make the light shine.',s=>s.on,[[175,135,45,0]]],['Turn the light 
 ['Set the light to about half bright.',s=>s.v>=40&&s.v<=60,[]],['Walk the person in so the light comes on.',s=>s.m,[[100,45,90,0]]],['Make it dark enough for the lamp.',s=>s.v<30,[]],
 ['Make both switches conduct.',s=>s.on,[[91,130,80,0],[269,130,80,0]]],['Turn the light on with the phone.',s=>s.on&&s.by==='Phone',[[50,52,45,0],[175,135,45,1]]],
 ['Wire them in parallel, then burn out bulb 1.',s=>s.par&&s.out,[]],['Make a wire come loose and watch the breaker trip.',s=>s.f,[[270,150,55,0]]],['Push the electrons.',s=>s.on,[[65,220,48,0]]],
-['Switch the bulbs off.',s=>!s.on,[[180,110,150,0]]],['Turn on all six switches.',s=>s.k.every(Boolean),[[60,70,46,0],[180,70,46,1],[300,70,46,2],[60,205,46,3],[180,205,46,4],[300,205,46,5]]]];
+['Switch all three bulbs off, one at a time.',s=>!s.a&&!s.b&&!s.c,[[65,110,52,0],[180,110,52,1],[295,110,52,2]]],['Turn on all six switches.',s=>s.k.every(Boolean),[[60,70,46,0],[180,70,46,1],[300,70,46,2],[60,205,46,3],[180,205,46,4],[300,205,46,5]]]];
 function goal(){if(cur.extra)return;const i=L.indexOf(cur),g=GOAL[i],touched=cur.touched,ok=touched&&g[1](S);if(ok&&!cur.done)sfx('win');if(ok)cur.done=true;
  $('goal').innerHTML=`<b>${cur.done?'You did it!':'Your challenge:'}</b> ${g[0]}${cur.done?' <svg viewBox="0 0 30 30" width="28" height="28" style="vertical-align:middle"><path d="M15 3l3.5 8 9 .6-7 6 2.5 9-8-5-8 5.200 2.500-9-7-6 9-.6z" fill="#ffd34d" stroke="#2b2b2b" stroke-width="1.8" stroke-linejoin="round"/></svg>':''}`}
 function press(i){const b=$('ctl').querySelectorAll('button')[i];if(b)b.click()}
@@ -298,8 +298,10 @@ function doodle(id){let g=$('stage').querySelector('#'+id);if(!g){g=document.cre
 function drawIn(p,dur,delay){const len=p.getTotalLength();p.animate([{strokeDasharray:`${len} ${len}`,strokeDashoffset:len},{strokeDasharray:`${len} ${len}`,strokeDashoffset:0}],{duration:dur,delay,fill:'backwards'})}
 /* rays that wiggle round every lit bulb */
 /* iPhone Safari still gives a size to shapes inside a hidden group, so ask the groups themselves */
+let rayT=0;
+function due(e){const g=e.closest('[data-g]'),w=g&&g._at?g._at-performance.now():0;if(w>0){clearTimeout(rayT);rayT=setTimeout(rays,w+30);return false}return true}
 function seen(e){for(let n=e;n&&n!==$('stage');n=n.parentNode)if(getComputedStyle(n).display==='none')return false;return true}
-function rays(){if(cur.extra)return;const s=$('stage'),g=doodle('rays');let h='';s.querySelectorAll('[data-glow]').forEach(e=>{if(+e.getAttribute('opacity')>0&&seen(e)){const x=+e.getAttribute('cx'),y=+e.getAttribute('cy')-6;for(let i=0;i<9;i++){const a=Math.PI*(.85+i*.1625),c=Math.cos(a),n=Math.sin(a);h+=`<path class="ray" d="M${x+c*25} ${y+n*25}q${c*6-n*3} ${n*6+c*3} ${c*12} ${n*12}" fill="none" stroke="#d99000" stroke-width="2.2" stroke-linecap="round" opacity="${e.getAttribute('opacity')}"/>`}}});if(g.dataset.h!==h){g.dataset.h=h;g.innerHTML=h}}
+function rays(){if(cur.extra)return;const s=$('stage'),g=doodle('rays');let h='';s.querySelectorAll('[data-glow]').forEach(e=>{if(+e.getAttribute('opacity')>0&&seen(e)&&due(e)){const x=+e.getAttribute('cx'),y=+e.getAttribute('cy')-6;for(let i=0;i<9;i++){const a=Math.PI*(.85+i*.1625),c=Math.cos(a),n=Math.sin(a);h+=`<path class="ray" d="M${x+c*25} ${y+n*25}q${c*6-n*3} ${n*6+c*3} ${c*12} ${n*12}" fill="none" stroke="#d99000" stroke-width="2.2" stroke-linecap="round" opacity="${e.getAttribute('opacity')}"/>`}}});if(g.dataset.h!==h){g.dataset.h=h;g.innerHTML=h}}
 function pop(x,y,word){const g=doodle('pops'),t=document.createElementNS(NS,'text');t.textContent=word;t.setAttribute('x',x);t.setAttribute('y',y);t.setAttribute('text-anchor','middle');t.style.cssText='font-size:22px;fill:#d42a20;stroke:#fbf6e8;stroke-width:5px;paint-order:stroke;transform-box:fill-box;transform-origin:center';g.append(t);
  t.animate([{transform:'scale(.3) rotate(-12deg)',opacity:0},{transform:'scale(1.25) rotate(6deg)',opacity:1,offset:.25},{transform:'translateY(-22px)',opacity:0}],{duration:900}).onfinish=()=>t.remove();try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}tick()}
 /* sound effects, all made here so nothing has to download */
@@ -812,15 +814,15 @@ function controls(){const c=$('ctl');c.innerHTML='';if(cur.slider){const d=cur.s
 function takeover(){cur.touched=true;wideShot();reveal(99,false);if(playing){playing=false;hush();btns()}}
 function update(){$('status').textContent=cur.up(S);goal();rays();reveal(shown,false)}
 let shown=0,running=[];
-function stopPen(){running.forEach(a=>a.cancel());running=[]}
-function pen(groups){let t=0;
+function stopPen(){running.forEach(a=>a.cancel());running=[];$('stage').querySelectorAll('[data-g]').forEach(g=>g._at=0)}
+function pen(groups){let t=0;const now=performance.now();groups.forEach(g=>g._at=0);
  const add=(e,frames,o)=>running.push(e.animate(frames,{fill:'backwards',easing:'ease-in-out',...o}));
  const fade=(e,at,d=900)=>add(e,[{opacity:0},{opacity:1}],{delay:at,duration:d});
  groups.forEach(g=>{const wires=[...g.querySelectorAll('.w')];
-  if(!wires.length){[...g.children].forEach(e=>fade(e,t));t+=900;return}
+  g._at=now+t+700;if(!wires.length){[...g.children].forEach(e=>fade(e,t));t+=900;return}
   for(let i=0;i<wires.length;i+=2){[wires[i],wires[i+1]].forEach(e=>{const len=e.getTotalLength();add(e,[{strokeDasharray:`${len} ${len}`,strokeDashoffset:len,opacity:1},{strokeDasharray:`${len} ${len}`,strokeDashoffset:0,opacity:1}],{delay:t,duration:1800})});t+=1500}
   t+=300});
- if(groups.length){$('stage').querySelectorAll('.flow,[data-glow]').forEach(e=>fade(e,t,600));penEnd=performance.now()+Math.min(t,6500)}}
+ if(groups.length){$('stage').querySelectorAll('.flow,[data-glow]').forEach(e=>fade(e,t,600));penEnd=performance.now()+t}}
 let penEnd=0;
 function aimed(max){if(cur.extra||!F[L.indexOf(cur)]||n99)return max;const f=F[L.indexOf(cur)][step];if(!f)return max;const[x,y,r]=f;
  const near=g=>{const was=g.style.display;g.style.display='';const hit=[...g.querySelectorAll('path,rect,circle,line,text')].some(e=>{const b=e.getBBox();return(b.width||b.height)&&b.width<150&&b.height<150&&Math.hypot(b.x+b.width/2-x,b.y+b.height/2-y)<r*.8});g.style.display=was;return hit};
